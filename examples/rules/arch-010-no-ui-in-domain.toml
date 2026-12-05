@@ -1,0 +1,8 @@
+# Example file-based rule: drop a file like this into [policy] rules_dir.
+id = "ARCH-010"
+title = "No UI imports in domain layer"
+description = "Modules under domain/ must not import from ui/ or api/ packages."
+category = "architecture"
+severity = "error"
+evaluation = "deterministic"
+enabled = true

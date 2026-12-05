@@ -1,0 +1,19 @@
+# ArchGuard Roadmap
+
+- [x] **M1 — Foundation (current):** project structure, config management,
+  rule/policy model, architecture-rule representation (TOML), repository
+  inventory abstraction, `analyze` + `rules` CLI, tests, docs/ADRs.
+- [x] **M2 — Deterministic check engine:** `archguard check <repository>`
+  evaluating structural rules (layering, circular dependencies), `Finding`
+  model with file/line evidence, exit codes, `--fail-on` severity gating,
+  text and JSON reports, Python import extraction via `ast`, policy gate.
+- [ ] **M3 — Language analyzers:** `LanguageAnalyzer` protocol; Python (`ast`)
+  first: modules, imports, symbols. SOLID heuristics from dependency evidence.
+- [ ] **M4 — Security + middleware:** deterministic secret/config scanning via
+  wrapped tools; framework middleware-order validation (starting with one
+  framework, chosen when M4 begins).
+- [ ] **M5 — LLM reasoning layer:** evidence-first interface for
+  `llm-assisted` rules; deterministic evidence is always gathered first and
+  attached to verdicts. No LLM-only security decisions, ever.
+- [ ] **M6+ — Implementation loop:** feature implementation, test runs,
+  self-review, violation fixing, repeat until policy passes.

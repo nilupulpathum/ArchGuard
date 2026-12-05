@@ -1,0 +1,22 @@
+# ArchGuard project configuration (example — copy to a repo root as archguard.toml).
+[project]
+name = "example-service"
+
+[analysis]
+# Repo-relative paths to exclude from analysis.
+exclude = ["docs", "sandbox"]
+
+[policy]
+# "default" uses the built-in rules.
+name = "default"
+# Optional directory (relative to the repository root) with extra *.toml rules.
+# rules_dir = "archguard-rules"
+
+[architecture.layers]
+# Layer topology: outermost -> innermost.
+# Dependencies may flow inward only (outer -> inner). The reverse is a
+# violation of ARCH-001. Uncomment and adapt to your repository:
+#
+# ui = ["src/ui"]
+# application = ["src/application"]
+# domain = ["src/domain"]
