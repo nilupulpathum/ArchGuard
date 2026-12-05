@@ -1,0 +1,147 @@
+{
+  "code_model": {
+    "import_edge_count": 2,
+    "module_count": 2,
+    "modules": [
+      "a.py",
+      "b.py"
+    ],
+    "resolved_edge_count": 2,
+    "unresolved_edge_count": 0
+  },
+  "config": {
+    "exclude": [],
+    "hash": "sha256:5ca8b61b9dc7a122d3707129866b02e430ffbd3cedcb2b461218e56fe28a60b1",
+    "layers": [],
+    "project_name": "cycle",
+    "source": "archguard.toml",
+    "topology_configured": false
+  },
+  "coverage": {
+    "complete": true,
+    "extraction_warnings": [],
+    "files_outside_layers": 0,
+    "languages": {
+      "python": {
+        "edges": 2,
+        "files": 2,
+        "modules": 2,
+        "resolved": 2,
+        "tier": 1,
+        "unresolved": 0
+      }
+    },
+    "not_analyzed": {},
+    "resolution_rate": 1.0,
+    "topology_configured": false
+  },
+  "engine": {
+    "name": "archguard",
+    "version": "<VERSION>"
+  },
+  "exit_code": 1,
+  "findings": [
+    {
+      "evidence": "a.py -> b.py -> a.py",
+      "location": {
+        "line": null,
+        "path": "a.py"
+      },
+      "message": "Circular dependency: a.py -> b.py -> a.py.",
+      "recommendation": "Refactor to break the dependency cycle, for example by introducing an abstraction or inverting the dependency.",
+      "rule_id": "ARCH-002",
+      "severity": "error"
+    }
+  ],
+  "gate": {
+    "error_rule_count": 0,
+    "evaluated_rule_count": 1,
+    "finding_count": 1,
+    "highest_severity": "error",
+    "result": "FAIL",
+    "skipped_rule_count": 5,
+    "threshold": "error"
+  },
+  "outcomes": [
+    {
+      "detail": "No architecture layer topology configured.",
+      "finding_count": 0,
+      "rule_id": "ARCH-001",
+      "status": "skipped"
+    },
+    {
+      "detail": "",
+      "finding_count": 1,
+      "rule_id": "ARCH-002",
+      "status": "violated"
+    },
+    {
+      "detail": "no registered deterministic evaluator",
+      "finding_count": 0,
+      "rule_id": "SEC-001",
+      "status": "skipped"
+    },
+    {
+      "detail": "llm-assisted rules are not evaluated in M2",
+      "finding_count": 0,
+      "rule_id": "SOLID-001",
+      "status": "skipped"
+    },
+    {
+      "detail": "llm-assisted rules are not evaluated in M2",
+      "finding_count": 0,
+      "rule_id": "CLEAN-001",
+      "status": "skipped"
+    },
+    {
+      "detail": "no registered deterministic evaluator",
+      "finding_count": 0,
+      "rule_id": "MID-001",
+      "status": "skipped"
+    }
+  ],
+  "policy": {
+    "by_category": {
+      "architecture": 2,
+      "clean_code": 1,
+      "middleware": 1,
+      "security": 1,
+      "solid": 1
+    },
+    "by_evaluation": {
+      "deterministic": 4,
+      "llm-assisted": 2
+    },
+    "enabled_rules": 6,
+    "name": "default",
+    "total_rules": 6,
+    "version": "0.1.0"
+  },
+  "project": "cycle",
+  "repository": {
+    "directories": [],
+    "file_count": 3,
+    "languages": {
+      "python": 2,
+      "unknown": 1
+    },
+    "root": "<ROOT>",
+    "total_bytes": 97
+  },
+  "schema_version": 1,
+  "stats": {
+    "enabled_rule_count": 6,
+    "error_rule_count": 0,
+    "evaluated_rule_count": 1,
+    "extraction_warning_count": 0,
+    "files_outside_layers": 0,
+    "finding_count": 1,
+    "import_edge_count": 2,
+    "module_count": 2,
+    "resolved_edge_count": 2,
+    "rule_count": 6,
+    "skipped_rule_count": 5,
+    "unresolved_edge_count": 0
+  },
+  "truncated": false
+}

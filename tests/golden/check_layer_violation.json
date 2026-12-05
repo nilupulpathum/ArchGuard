@@ -1,0 +1,163 @@
+{
+  "code_model": {
+    "import_edge_count": 1,
+    "module_count": 2,
+    "modules": [
+      "src/domain/order.py",
+      "src/ui/views.py"
+    ],
+    "resolved_edge_count": 1,
+    "unresolved_edge_count": 0
+  },
+  "config": {
+    "exclude": [],
+    "hash": "sha256:70d23ad1aefc6b1e82b7012b40a7fa3474030ee532736a04b5f8e662fae33e24",
+    "layers": [
+      {
+        "name": "ui",
+        "prefixes": [
+          "src/ui"
+        ]
+      },
+      {
+        "name": "domain",
+        "prefixes": [
+          "src/domain"
+        ]
+      }
+    ],
+    "project_name": "violation",
+    "source": "archguard.toml",
+    "topology_configured": true
+  },
+  "coverage": {
+    "complete": true,
+    "extraction_warnings": [],
+    "files_outside_layers": 0,
+    "languages": {
+      "python": {
+        "edges": 1,
+        "files": 2,
+        "modules": 2,
+        "resolved": 1,
+        "tier": 1,
+        "unresolved": 0
+      }
+    },
+    "not_analyzed": {},
+    "resolution_rate": 1.0,
+    "topology_configured": true
+  },
+  "engine": {
+    "name": "archguard",
+    "version": "<VERSION>"
+  },
+  "exit_code": 1,
+  "findings": [
+    {
+      "evidence": "src/domain/order.py imports src.ui.views.",
+      "location": {
+        "line": 1,
+        "path": "src/domain/order.py"
+      },
+      "message": "domain layer depends on the ui layer.",
+      "recommendation": "Move the dependency behind an application-layer abstraction.",
+      "rule_id": "ARCH-001",
+      "severity": "error"
+    }
+  ],
+  "gate": {
+    "error_rule_count": 0,
+    "evaluated_rule_count": 2,
+    "finding_count": 1,
+    "highest_severity": "error",
+    "result": "FAIL",
+    "skipped_rule_count": 4,
+    "threshold": "error"
+  },
+  "outcomes": [
+    {
+      "detail": "",
+      "finding_count": 1,
+      "rule_id": "ARCH-001",
+      "status": "violated"
+    },
+    {
+      "detail": "",
+      "finding_count": 0,
+      "rule_id": "ARCH-002",
+      "status": "passed"
+    },
+    {
+      "detail": "no registered deterministic evaluator",
+      "finding_count": 0,
+      "rule_id": "SEC-001",
+      "status": "skipped"
+    },
+    {
+      "detail": "llm-assisted rules are not evaluated in M2",
+      "finding_count": 0,
+      "rule_id": "SOLID-001",
+      "status": "skipped"
+    },
+    {
+      "detail": "llm-assisted rules are not evaluated in M2",
+      "finding_count": 0,
+      "rule_id": "CLEAN-001",
+      "status": "skipped"
+    },
+    {
+      "detail": "no registered deterministic evaluator",
+      "finding_count": 0,
+      "rule_id": "MID-001",
+      "status": "skipped"
+    }
+  ],
+  "policy": {
+    "by_category": {
+      "architecture": 2,
+      "clean_code": 1,
+      "middleware": 1,
+      "security": 1,
+      "solid": 1
+    },
+    "by_evaluation": {
+      "deterministic": 4,
+      "llm-assisted": 2
+    },
+    "enabled_rules": 6,
+    "name": "default",
+    "total_rules": 6,
+    "version": "0.1.0"
+  },
+  "project": "violation",
+  "repository": {
+    "directories": [
+      "src/domain",
+      "src/ui"
+    ],
+    "file_count": 3,
+    "languages": {
+      "python": 2,
+      "unknown": 1
+    },
+    "root": "<ROOT>",
+    "total_bytes": 163
+  },
+  "schema_version": 1,
+  "stats": {
+    "enabled_rule_count": 6,
+    "error_rule_count": 0,
+    "evaluated_rule_count": 2,
+    "extraction_warning_count": 0,
+    "files_outside_layers": 0,
+    "finding_count": 1,
+    "import_edge_count": 1,
+    "module_count": 2,
+    "resolved_edge_count": 1,
+    "rule_count": 6,
+    "skipped_rule_count": 4,
+    "unresolved_edge_count": 0
+  },
+  "truncated": false
+}

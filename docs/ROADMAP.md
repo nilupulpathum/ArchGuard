@@ -17,3 +17,12 @@
   attached to verdicts. No LLM-only security decisions, ever.
 - [ ] **M6+ — Implementation loop:** feature implementation, test runs,
   self-review, violation fixing, repeat until policy passes.
+
+## Agentic skill delivery (parallel track)
+
+The deterministic engine is also being packaged as a portable agentic skill
+(MCP server + `SKILL.md` + installer) without changing the engine's verdict
+authority. See `docs/AGENTIC-SKILL-PLAN.md` for stages, contracts, acceptance
+criteria, and the optional language-agnostic track. Background and target
+design: [docs/agentic-skill-report.md](agentic-skill-report.md). Delivery
+decisions D1–D10: [ADR-007](adr/ADR-007-agentic-skill-delivery.md).

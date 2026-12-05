@@ -15,14 +15,21 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from ...domain.code_model import CodeModule, ImportEdge
+from ...domain.extraction import ExtractionWarning
 
+# ``ExtractionWarning`` is re-exported here for compatibility; it now lives in
+# the domain layer because extraction outcomes are not infrastructure.
+__all__ = [
+    "DEFAULT_MAX_FILE_BYTES",
+    "ExtractionResult",
+    "ExtractionWarning",
+    "PythonImportExtractor",
+    "RepositoryExtraction",
+    "extract_repository",
+]
 
-@dataclass(frozen=True)
-class ExtractionWarning:
-    """A problem encountered while extracting a single file."""
-
-    path: str
-    reason: str
+#: Files larger than this are skipped with a warning instead of parsed.
+DEFAULT_MAX_FILE_BYTES = 1024 * 1024
 
 
 @dataclass(frozen=True)
@@ -40,15 +47,37 @@ class ExtractionResult:
 class PythonImportExtractor:
     """Extract import dependencies from Python source files."""
 
-    def __init__(self, repo_root: str | Path) -> None:
+    def __init__(
+        self,
+        repo_root: str | Path,
+        *,
+        max_file_bytes: int = DEFAULT_MAX_FILE_BYTES,
+    ) -> None:
+        if max_file_bytes < 0:
+            raise ValueError("max_file_bytes must be non-negative")
         self._repo_root = Path(repo_root).resolve()
+        self._max_file_bytes = max_file_bytes
 
     def extract(self, source_file) -> ExtractionResult:
         """Extract imports from a single :class:`SourceFile`.
 
         Returns a module with import edges plus any extraction warnings.
-        Unreadable files and syntax errors produce a warning and no module.
+        Unreadable files, oversized files, and syntax errors produce a warning
+        and no module.
         """
+        if source_file.size_bytes > self._max_file_bytes:
+            return ExtractionResult(
+                module=None,
+                warnings=(
+                    ExtractionWarning(
+                        path=source_file.path,
+                        reason=(
+                            f"file too large: {source_file.size_bytes} bytes "
+                            f"(limit {self._max_file_bytes})"
+                        ),
+                    ),
+                ),
+            )
         path = Path(source_file.path)
         full = self._repo_root / path
         try:

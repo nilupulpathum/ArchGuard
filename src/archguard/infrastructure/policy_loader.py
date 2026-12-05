@@ -1,13 +1,17 @@
-"""Application use case: resolve which policy applies to a repository."""
+"""Infrastructure adapter: resolve which policy applies to a repository.
+
+Policy resolution reads TOML rule files, so it belongs with the adapters. The
+application layer receives the resolved :class:`Policy` as an injected value.
+"""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 from ..config import ArchguardConfig
+from ..domain.builtin_rules import builtin_policy
 from ..domain.rules import Policy
-from ..infrastructure.builtin_rules import builtin_policy
-from ..infrastructure.rule_loader import load_rules_dir
+from .rule_loader import load_rules_dir
 
 
 def load_policy(config: ArchguardConfig, repo_root: str | Path) -> tuple[Policy, str]:
@@ -20,4 +24,5 @@ def load_policy(config: ArchguardConfig, repo_root: str | Path) -> tuple[Policy,
         rules_path = Path(repo_root) / config.rules_dir
         policy = load_rules_dir(rules_path, policy_name=config.policy_name)
         return policy, str(rules_path)
-    return builtin_policy(), f"builtin:{builtin_policy().name}"
+    policy = builtin_policy()
+    return policy, f"builtin:{policy.name}"

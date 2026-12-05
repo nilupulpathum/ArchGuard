@@ -1,0 +1,144 @@
+{
+  "code_model": {
+    "import_edge_count": 1,
+    "module_count": 2,
+    "modules": [
+      "app/helpers.py",
+      "app/service.py"
+    ],
+    "resolved_edge_count": 1,
+    "unresolved_edge_count": 0
+  },
+  "config": {
+    "exclude": [],
+    "hash": "sha256:9c5358335db281dd4aaaa6f3b8376b7c69d97414de45a98b9fb4ba5dd644c89a",
+    "layers": [
+      {
+        "name": "app",
+        "prefixes": [
+          "app"
+        ]
+      }
+    ],
+    "project_name": "clean",
+    "source": "archguard.toml",
+    "topology_configured": true
+  },
+  "coverage": {
+    "complete": true,
+    "extraction_warnings": [],
+    "files_outside_layers": 0,
+    "languages": {
+      "python": {
+        "edges": 1,
+        "files": 2,
+        "modules": 2,
+        "resolved": 1,
+        "tier": 1,
+        "unresolved": 0
+      }
+    },
+    "not_analyzed": {},
+    "resolution_rate": 1.0,
+    "topology_configured": true
+  },
+  "engine": {
+    "name": "archguard",
+    "version": "<VERSION>"
+  },
+  "exit_code": 0,
+  "findings": [],
+  "gate": {
+    "error_rule_count": 0,
+    "evaluated_rule_count": 2,
+    "finding_count": 0,
+    "highest_severity": null,
+    "result": "PASS",
+    "skipped_rule_count": 4,
+    "threshold": "error"
+  },
+  "outcomes": [
+    {
+      "detail": "",
+      "finding_count": 0,
+      "rule_id": "ARCH-001",
+      "status": "passed"
+    },
+    {
+      "detail": "",
+      "finding_count": 0,
+      "rule_id": "ARCH-002",
+      "status": "passed"
+    },
+    {
+      "detail": "no registered deterministic evaluator",
+      "finding_count": 0,
+      "rule_id": "SEC-001",
+      "status": "skipped"
+    },
+    {
+      "detail": "llm-assisted rules are not evaluated in M2",
+      "finding_count": 0,
+      "rule_id": "SOLID-001",
+      "status": "skipped"
+    },
+    {
+      "detail": "llm-assisted rules are not evaluated in M2",
+      "finding_count": 0,
+      "rule_id": "CLEAN-001",
+      "status": "skipped"
+    },
+    {
+      "detail": "no registered deterministic evaluator",
+      "finding_count": 0,
+      "rule_id": "MID-001",
+      "status": "skipped"
+    }
+  ],
+  "policy": {
+    "by_category": {
+      "architecture": 2,
+      "clean_code": 1,
+      "middleware": 1,
+      "security": 1,
+      "solid": 1
+    },
+    "by_evaluation": {
+      "deterministic": 4,
+      "llm-assisted": 2
+    },
+    "enabled_rules": 6,
+    "name": "default",
+    "total_rules": 6,
+    "version": "0.1.0"
+  },
+  "project": "clean",
+  "repository": {
+    "directories": [
+      "app"
+    ],
+    "file_count": 3,
+    "languages": {
+      "python": 2,
+      "unknown": 1
+    },
+    "root": "<ROOT>",
+    "total_bytes": 131
+  },
+  "schema_version": 1,
+  "stats": {
+    "enabled_rule_count": 6,
+    "error_rule_count": 0,
+    "evaluated_rule_count": 2,
+    "extraction_warning_count": 0,
+    "files_outside_layers": 0,
+    "finding_count": 0,
+    "import_edge_count": 1,
+    "module_count": 2,
+    "resolved_edge_count": 1,
+    "rule_count": 6,
+    "skipped_rule_count": 4,
+    "unresolved_edge_count": 0
+  },
+  "truncated": false
+}

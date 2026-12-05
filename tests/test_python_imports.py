@@ -96,6 +96,23 @@ class PythonImportExtractorTests(unittest.TestCase):
         self.assertGreater(len(result.warnings), 0)
         self.assertIn("unreadable", result.warnings[0].reason)
 
+    def test_oversized_file_is_skipped_with_warning(self):
+        _write(self.tmp, "big.py", "x = 1\n")
+        extractor = PythonImportExtractor(self.tmp, max_file_bytes=4)
+        result = extractor.extract(
+            SourceFile(path="big.py", language="python", size_bytes=5)
+        )
+        self.assertFalse(result.succeeded)
+        self.assertIn("file too large", result.warnings[0].reason)
+
+    def test_file_at_size_limit_is_processed(self):
+        _write(self.tmp, "ok.py", "x = 1\n")
+        extractor = PythonImportExtractor(self.tmp, max_file_bytes=4)
+        result = extractor.extract(
+            SourceFile(path="ok.py", language="python", size_bytes=4)
+        )
+        self.assertTrue(result.succeeded)
+
     def test_line_numbers_recorded(self):
         _write(self.tmp, "a.py", "\nimport os\nimport sys\n")
         extractor = PythonImportExtractor(self.tmp)

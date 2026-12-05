@@ -1,7 +1,7 @@
 """Rule evaluation protocol.
 
 The application layer defines this protocol; concrete evaluators live in
-infrastructure. The protocol keeps the application layer free of individual
+the adapter layer. The protocol keeps the application layer free of individual
 rule implementations.
 """
 

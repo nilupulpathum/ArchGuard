@@ -1,8 +1,9 @@
 """Application use case: check a repository against its policy.
 
 Orchestrates config loading, policy resolution, repository inventory,
-language extraction, rule evaluation, and the policy gate. Knows nothing
-about Python AST or other parser internals.
+language extraction, rule evaluation, and the policy gate. Concrete adapters
+(reader, extractors, evaluators) are injected by the composition root; this
+module never imports concrete adapters.
 """
 
 from __future__ import annotations
@@ -12,19 +13,14 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from ..config import ArchguardConfig, load_effective_config
+from ..domain.builtin_rules import builtin_policy
 from ..domain.code_model import CodeModel
+from ..domain.extraction import ExtractionWarning
 from ..domain.findings import RuleOutcome, RuleStatus
 from ..domain.gate import GateReport, evaluate_gate
 from ..domain.repository import RepositoryModel
-from ..domain.rules import EvaluationMode, Policy
-from ..infrastructure.extractors.python_imports import (
-    ExtractionWarning,
-    PythonImportExtractor,
-    RepositoryExtraction,
-    extract_repository,
-)
-from ..infrastructure.filesystem import FilesystemRepositoryReader
-from ..infrastructure.builtin_rules import builtin_policy
+from ..domain.rules import EvaluationMode, Policy, RuleSeverity
+from .ports import RepositoryReader
 
 
 @dataclass(frozen=True)
@@ -38,10 +34,32 @@ class CheckReport:
     outcomes: tuple[RuleOutcome, ...]
     gate: GateReport
     extraction_warnings: tuple[ExtractionWarning, ...] = ()
+    capabilities: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
 
     @property
     def project(self) -> str:
         return self.config.project_name
+
+    @property
+    def topology_configured(self) -> bool:
+        return bool(self.config.layers)
+
+    @property
+    def files_outside_layers(self) -> int:
+        """Inventoried source files that no configured layer claims.
+
+        ``unknown`` files (for example Markdown or TOML) are not source files,
+        so they never count. When no topology is configured the count is 0 and
+        ``topology_configured`` is false.
+        """
+        if not self.config.layers:
+            return 0
+        return sum(
+            1
+            for source_file in self.repository.files
+            if source_file.language != "unknown"
+            and self.config.layer_for_path(source_file.path) is None
+        )
 
     @property
     def stats(self) -> dict[str, Any]:
@@ -50,7 +68,7 @@ class CheckReport:
             "import_edge_count": self.code_model.summary()["import_edge_count"],
             "resolved_edge_count": self.code_model.summary()["resolved_edge_count"],
             "unresolved_edge_count": self.code_model.summary()["unresolved_edge_count"],
-            "unlayered_file_count": self._unlayered_file_count(),
+            "files_outside_layers": self.files_outside_layers,
             "extraction_warning_count": len(self.extraction_warnings),
             "rule_count": len(self.policy.rules),
             "enabled_rule_count": len(self.policy.enabled_rules),
@@ -60,81 +78,28 @@ class CheckReport:
             "finding_count": self.gate.finding_count,
         }
 
-    def _unlayered_file_count(self) -> int:
-        return sum(
-            1
-            for f in self.repository.files
-            if f.language == "python"
-            and self.config.layer_for_path(f.path) is None
-            and self.config.layers
-        )
-
-    def summary(self) -> dict[str, Any]:
-        return {
-            "project": self.project,
-            "policy": self.policy.summary(),
-            "repository": self.repository.summary(),
-            "code_model": self.code_model.summary(),
-            "gate": {
-                "result": self.gate.result,
-                "threshold": self.gate.threshold.value,
-                "highest_severity": (
-                    self.gate.highest_severity.value
-                    if self.gate.highest_severity is not None
-                    else None
-                ),
-                "evaluated_rule_count": self.gate.evaluated_rule_count,
-                "skipped_rule_count": self.gate.skipped_rule_count,
-                "error_rule_count": self.gate.error_rule_count,
-                "finding_count": self.gate.finding_count,
-            },
-            "stats": self.stats,
-            "extraction_warnings": [
-                {"path": w.path, "reason": w.reason}
-                for w in self.extraction_warnings
-            ],
-            "outcomes": [
-                {
-                    "rule_id": o.rule.id,
-                    "status": o.status,
-                    "detail": o.detail,
-                    "finding_count": o.finding_count,
-                }
-                for o in self.outcomes
-            ],
-        }
-
 
 def check_repository(
     repo_root: str | Path,
     *,
     config: ArchguardConfig | None = None,
     policy: Policy | None = None,
-    reader: FilesystemRepositoryReader | None = None,
-    extractors: Mapping[str, object] | None = None,
-    evaluators: Mapping[str, object] | None = None,
+    reader: RepositoryReader,
+    extractors: Mapping[str, object],
+    evaluators: Mapping[str, object],
     fail_on: RuleSeverity | None = None,
+    capabilities: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> CheckReport:
     """Run the full deterministic check pipeline over ``repo_root``.
 
-    All infrastructure collaborators are injectable so the use case is easy to
-    test with fakes. No parser/AST details live here.
+    All collaborators are injected so the use case is easy to test with fakes.
+    No parser/AST details or concrete adapter imports live here.
     """
-    from ..domain.rules import RuleSeverity
-
     root = Path(repo_root)
     if config is None:
         config, _ = load_effective_config(root)
     if policy is None:
         policy = builtin_policy()
-    if reader is None:
-        reader = FilesystemRepositoryReader(exclude_paths=config.exclude_paths)
-    if extractors is None:
-        extractors = {"python": PythonImportExtractor(root)}
-    if evaluators is None:
-        from ..infrastructure.evaluators import EVALUATORS
-
-        evaluators = EVALUATORS
     if fail_on is None:
         fail_on = RuleSeverity.ERROR
 
@@ -157,6 +122,7 @@ def check_repository(
         outcomes=tuple(outcomes),
         gate=gate,
         extraction_warnings=tuple(warnings),
+        capabilities=dict(capabilities or {}),
     )
 
 
@@ -169,9 +135,11 @@ def _build_code_model(repository, extractors):
     )
     extractor = extractors.get("python")
     if extractor is not None:
-        result = extract_repository(repository, extractor)
-        modules = result.modules
-        warnings.extend(result.warnings)
+        for source_file in python_files:
+            result = extractor.extract(source_file)
+            if result.succeeded and result.module is not None:
+                modules[result.module.path] = result.module
+            warnings.extend(result.warnings)
     code_model = CodeModel(repository=repository, modules=modules)
     return code_model, warnings
 

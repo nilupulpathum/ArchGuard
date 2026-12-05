@@ -1,0 +1,12 @@
+[project]
+name = "archguard"
+
+[analysis]
+exclude = ["tests", "examples", "docs", "evals"]
+
+[architecture.layers]
+cli = ["src/archguard/cli.py", "src/archguard/__main__.py"]
+infrastructure = ["src/archguard/infrastructure"]
+application = ["src/archguard/application"]
+domain = ["src/archguard/domain"]
+shared = ["src/archguard/__init__.py", "src/archguard/config.py"]

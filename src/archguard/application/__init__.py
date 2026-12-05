@@ -1,9 +1,8 @@
-"""Application package: use cases orchestrating domain + infrastructure."""
+"""Application package: use cases orchestrating domain + injected adapters."""
 
 from .analyze import AnalysisReport, analyze_repository
 from .check import CheckReport, check_repository
 from .evaluation import RuleEvaluator
-from .policy_service import load_policy
 
 __all__ = [
     "AnalysisReport",
@@ -11,5 +10,4 @@ __all__ = [
     "CheckReport",
     "check_repository",
     "RuleEvaluator",
-    "load_policy",
 ]

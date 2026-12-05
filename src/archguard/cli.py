@@ -16,7 +16,12 @@ from pathlib import Path
 from . import __version__
 from .application.analyze import analyze_repository
 from .application.check import check_repository
-from .application.policy_service import load_policy
+from .application.reporting import (
+    analysis_report_to_dict,
+    check_report_to_dict,
+    exit_code_for,
+    rules_to_dict,
+)
 from .config import (
     CONFIG_FILENAME,
     ArchguardConfig,
@@ -25,8 +30,15 @@ from .config import (
     load_config,
     load_effective_config,
 )
-from .domain.findings import RuleStatus, finding_to_dict
+from .domain.findings import RuleStatus
 from .domain.rules import Policy, RuleDefinitionError, RuleSeverity
+from .infrastructure.composition import (
+    default_evaluators,
+    default_extractors,
+    default_reader,
+)
+from .infrastructure.extractors.capabilities import EXTRACTOR_CAPABILITIES
+from .infrastructure.policy_loader import load_policy
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -143,8 +155,11 @@ def _format_check_text(report, config_path: Path | None) -> str:
         f"  Import edges: {stats['import_edge_count']} "
         f"({stats['resolved_edge_count']} resolved, {stats['unresolved_edge_count']} unresolved)"
     )
-    if stats["unlayered_file_count"]:
-        lines.append(f"  Unlayered files: {stats['unlayered_file_count']}")
+    if stats["files_outside_layers"]:
+        lines.append(
+            "  Source files outside configured layers: "
+            f"{stats['files_outside_layers']}"
+        )
     lines.append(f"  Extraction warnings: {stats['extraction_warning_count']}")
     lines.append("")
     lines.append("Per-rule results:")
@@ -188,58 +203,6 @@ def _format_check_text(report, config_path: Path | None) -> str:
     return "\n".join(lines)
 
 
-def _format_check_json(report) -> str:
-    outcomes = []
-    for outcome in report.outcomes:
-        outcomes.append(
-            {
-                "rule_id": outcome.rule.id,
-                "status": outcome.status,
-                "detail": outcome.detail,
-                "findings": [finding_to_dict(f) for f in outcome.findings],
-            }
-        )
-    payload = {
-        "project": report.project,
-        "policy": report.policy.summary(),
-        "repository": report.repository.summary(),
-        "code_model": report.code_model.summary(),
-        "gate": {
-            "result": report.gate.result,
-            "threshold": report.gate.threshold.value,
-            "highest_severity": (
-                report.gate.highest_severity.value
-                if report.gate.highest_severity is not None
-                else None
-            ),
-            "evaluated_rule_count": report.gate.evaluated_rule_count,
-            "skipped_rule_count": report.gate.skipped_rule_count,
-            "error_rule_count": report.gate.error_rule_count,
-            "finding_count": report.gate.finding_count,
-        },
-        "stats": report.stats,
-        "extraction_warnings": [
-            {"path": w.path, "reason": w.reason}
-            for w in report.extraction_warnings
-        ],
-        "outcomes": outcomes,
-    }
-    return json.dumps(payload, indent=2)
-
-
-def _exit_code(report) -> int:
-    """Map a CheckReport to the exit-code contract.
-
-    0 = pass, 1 = policy failure, 2 = usage/config (handled by callers),
-    3 = internal/evaluator failure. Tool failure takes precedence.
-    """
-    if report.gate.error_rule_count > 0:
-        return 3
-    if report.gate.result == "FAIL":
-        return 1
-    return 0
-
-
 def cmd_analyze(args: argparse.Namespace) -> int:
     repo_root = Path(args.repository)
     if not repo_root.is_dir():
@@ -252,12 +215,22 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         else:
             config, config_path = load_effective_config(repo_root)
         policy, policy_source = load_policy(config, repo_root)
-        report = analyze_repository(repo_root, config=config, policy=policy)
+        report = analyze_repository(
+            repo_root,
+            config=config,
+            policy=policy,
+            reader=default_reader(config),
+        )
     except (ConfigError, RuleDefinitionError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.format == "json":
-        print(json.dumps(report.summary(), indent=2))
+        print(
+            json.dumps(
+                analysis_report_to_dict(report, policy_source=policy_source),
+                indent=2,
+            )
+        )
     else:
         print(_format_analyze_text(report, config_path, policy_source))
     return 0
@@ -275,8 +248,16 @@ def cmd_check(args: argparse.Namespace) -> int:
         else:
             config, config_path = load_effective_config(repo_root)
         fail_on = RuleSeverity(args.fail_on)
+        policy, _ = load_policy(config, repo_root)
         report = check_repository(
-            repo_root, config=config, fail_on=fail_on
+            repo_root,
+            config=config,
+            policy=policy,
+            reader=default_reader(config),
+            extractors=default_extractors(repo_root),
+            evaluators=default_evaluators(),
+            fail_on=fail_on,
+            capabilities=EXTRACTOR_CAPABILITIES,
         )
     except (ConfigError, RuleDefinitionError) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -285,10 +266,21 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 3
     if args.format == "json":
-        print(_format_check_json(report))
+        print(
+            json.dumps(
+                check_report_to_dict(
+                    report,
+                    compact=False,
+                    config_source=(
+                        config_path.name if config_path is not None else None
+                    ),
+                ),
+                indent=2,
+            )
+        )
     else:
         print(_format_check_text(report, config_path))
-    return _exit_code(report)
+    return exit_code_for(report)
 
 
 def cmd_rules(args: argparse.Namespace) -> int:
@@ -297,25 +289,16 @@ def cmd_rules(args: argparse.Namespace) -> int:
             from .infrastructure.rule_loader import load_rules_dir
 
             policy = load_rules_dir(args.rules_dir)
+            policy_source = args.rules_dir
         else:
             config_path = find_config(Path.cwd())
             config = load_config(config_path) if config_path else ArchguardConfig()
-            policy, _ = load_policy(config, Path.cwd())
+            policy, policy_source = load_policy(config, Path.cwd())
     except (ConfigError, RuleDefinitionError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.format == "json":
-        from .domain.rules import rule_to_dict
-
-        print(
-            json.dumps(
-                {
-                    "policy": policy.summary(),
-                    "rules": [rule_to_dict(rule) for rule in policy.rules],
-                },
-                indent=2,
-            )
-        )
+        print(json.dumps(rules_to_dict(policy, policy_source), indent=2))
     else:
         print(_format_rules_text(policy))
     return 0

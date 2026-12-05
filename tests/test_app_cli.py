@@ -10,6 +10,7 @@ from pathlib import Path
 from archguard.application.analyze import analyze_repository
 from archguard.cli import main
 from archguard.config import ArchguardConfig
+from archguard.infrastructure.composition import default_reader
 
 
 def _make_repo(root: Path) -> None:
@@ -21,7 +22,10 @@ class AnalyzeTests(unittest.TestCase):
     def test_report_summary_shape(self):
         with tempfile.TemporaryDirectory() as tmp:
             _make_repo(Path(tmp))
-            report = analyze_repository(tmp, config=ArchguardConfig())
+            config = ArchguardConfig()
+            report = analyze_repository(
+                tmp, config=config, reader=default_reader(config)
+            )
         summary = report.summary()
         self.assertEqual(summary["repository"]["file_count"], 1)
         self.assertEqual(summary["repository"]["languages"], {"python": 1})

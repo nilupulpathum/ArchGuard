@@ -95,6 +95,31 @@ class CheckCliTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("error", err.lower())
 
+    def test_check_honors_policy_rules_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rules_dir = root / "archguard-rules"
+            rules_dir.mkdir()
+            (rules_dir / "custom.toml").write_text(
+                'id = "CUSTOM-1"\ntitle = "Custom"\ndescription = "d"\n'
+                'category = "architecture"\nseverity = "error"\n',
+                encoding="utf-8",
+            )
+            (root / "a.py").write_text("VALUE = 1\n", encoding="utf-8")
+            (root / "archguard.toml").write_text(
+                '[project]\nname = "custom"\n\n'
+                '[policy]\nrules_dir = "archguard-rules"\n',
+                encoding="utf-8",
+            )
+            code, out, _ = _run_cli("check", tmp, "--format", "json")
+        self.assertEqual(code, 0)
+        payload = json.loads(out)
+        self.assertEqual(
+            [outcome["rule_id"] for outcome in payload["outcomes"]],
+            ["CUSTOM-1"],
+        )
+        self.assertEqual(payload["policy"]["name"], "default")
+
     def test_check_evaluator_error_exit_3(self):
         error_outcome = RuleOutcome(
             rule=ArchitectureRule(id="R1", title="t", description="d", category=RuleCategory.ARCHITECTURE),
