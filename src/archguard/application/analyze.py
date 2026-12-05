@@ -28,7 +28,7 @@ class AnalysisReport:
             "project": self.config.project_name,
             "repository": self.repository.summary(),
             "policy": self.policy.summary(),
-            "note": "Rule evaluation ('archguard check') is not implemented yet.",
+            "note": "Rule evaluation is available via 'archguard check'.",
         }
 
 

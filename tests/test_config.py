@@ -7,6 +7,7 @@ from pathlib import Path
 from archguard.config import (
     ArchguardConfig,
     ConfigError,
+    config_from_dict,
     find_config,
     load_config,
     load_effective_config,
@@ -115,6 +116,7 @@ ui = ["src/api"]
         self.assertEqual(config.layers, ())
         self.assertIsNone(config.layer_for_path("src/x.py"))
 
+
     def test_missing_file_raises_file_not_found(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(FileNotFoundError):
@@ -143,6 +145,35 @@ ui = ["src/api"]
             path = self._write(Path(tmp), "")
             config = load_config(path)
         self.assertEqual(config, ArchguardConfig())
+
+
+class ConfigFromDictLayerTests(unittest.TestCase):
+    def test_layers_parsed_directly(self):
+        config = config_from_dict(
+            {"architecture": {"layers": {"ui": ["src/ui"], "domain": ["src/domain"]}}}
+        )
+        self.assertEqual(
+            config.layers,
+            (("ui", ("src/ui",)), ("domain", ("src/domain",))),
+        )
+
+    def test_layer_prefixes_must_be_list(self):
+        with self.assertRaises(ConfigError):
+            config_from_dict({"architecture": {"layers": {"ui": "src/ui"}}})
+
+    def test_layer_empty_prefix_rejected(self):
+        with self.assertRaises(ConfigError):
+            config_from_dict({"architecture": {"layers": {"ui": [""]}}})
+
+    def test_layer_empty_prefix_list_rejected(self):
+        with self.assertRaises(ConfigError):
+            config_from_dict({"architecture": {"layers": {"ui": []}}})
+
+    def test_overlapping_prefixes_rejected_directly(self):
+        with self.assertRaises(ConfigError):
+            config_from_dict(
+                {"architecture": {"layers": {"ui": ["src"], "domain": ["src/domain"]}}}
+            )
 
 
 class FindConfigTests(unittest.TestCase):

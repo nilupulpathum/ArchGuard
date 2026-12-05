@@ -1,17 +1,18 @@
 """Tests for the check_repository application use case."""
 
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock
 
 from archguard.application.check import check_repository
-from archguard.config import ArchguardConfig, ConfigError
-from archguard.domain.code_model import CodeModel, CodeModule, ImportEdge
+from archguard.config import ArchguardConfig
+from archguard.domain.code_model import CodeModel, CodeModule
 from archguard.domain.findings import (
     Finding,
     Location,
     RuleOutcome,
     RuleStatus,
-    severity_rank,
 )
 from archguard.domain.repository import RepositoryModel, SourceFile
 from archguard.domain.rules import (
@@ -20,6 +21,7 @@ from archguard.domain.rules import (
     RuleCategory,
     RuleSeverity,
 )
+from archguard.infrastructure.extractors.python_imports import PythonImportExtractor
 
 
 def _rule(rule_id, severity=RuleSeverity.ERROR, enabled=True, evaluation=EvaluationMode.DETERMINISTIC):
@@ -50,14 +52,6 @@ class FakeReader:
 
     def read(self, root):
         return self.model
-
-
-class FakeExtractor:
-    def __init__(self, result):
-        self.result = result
-
-    def extract_repository(self, repository, extractor):  # not used
-        return self.result
 
 
 def _make_code_model(modules=None):
@@ -183,12 +177,7 @@ class CheckRepositoryTests(unittest.TestCase):
         self.assertIn("extraction_warning_count", report.stats)
 
     def test_extraction_warnings_visible(self):
-        warning = MagicMock(path="src/bad.py", reason="syntax error")
-        # Use a real extractor that produces a warning by pointing at a temp dir
-        import tempfile
-        from pathlib import Path
-        from archguard.infrastructure.extractors.python_imports import PythonImportExtractor
-
+        # Use a real extractor that produces a warning by pointing at a temp dir.
         tmp = Path(tempfile.mkdtemp())
         (tmp / "broken.py").write_text("def :\n")
         repo_model = RepositoryModel(

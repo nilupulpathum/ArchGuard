@@ -8,10 +8,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from archguard.application.check import CheckReport, check_repository
+from archguard.application.check import CheckReport
 from archguard.cli import main
 from archguard.config import ArchguardConfig
-from archguard.domain.code_model import CodeModel, CodeModule
+from archguard.domain.code_model import CodeModel
 from archguard.domain.findings import (
     Finding,
     Location,
@@ -23,7 +23,6 @@ from archguard.domain.gate import evaluate_gate
 from archguard.domain.repository import RepositoryModel, SourceFile
 from archguard.domain.rules import (
     ArchitectureRule,
-    EvaluationMode,
     Policy,
     RuleCategory,
 )
@@ -97,11 +96,6 @@ class CheckCliTests(unittest.TestCase):
         self.assertIn("error", err.lower())
 
     def test_check_evaluator_error_exit_3(self):
-        def boom(rule, model, config):
-            raise RuntimeError("kaboom")
-
-        from archguard.domain.gate import evaluate_gate
-
         error_outcome = RuleOutcome(
             rule=ArchitectureRule(id="R1", title="t", description="d", category=RuleCategory.ARCHITECTURE),
             status=RuleStatus.ERROR,

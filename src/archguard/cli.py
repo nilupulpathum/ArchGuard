@@ -25,12 +25,7 @@ from .config import (
     load_config,
     load_effective_config,
 )
-from .domain.findings import (
-    RuleStatus,
-    finding_to_dict,
-    rule_outcome_to_dict,
-    severity_rank,
-)
+from .domain.findings import RuleStatus, finding_to_dict
 from .domain.rules import Policy, RuleDefinitionError, RuleSeverity
 
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from .rules import RuleSeverity
+from .rules import ArchitectureRule, RuleSeverity
 
 
 @dataclass(frozen=True)
@@ -70,7 +70,7 @@ class RuleStatus(str):
 class RuleOutcome:
     """Result of evaluating one architecture rule."""
 
-    rule: object
+    rule: ArchitectureRule
     status: RuleStatus
     findings: tuple[Finding, ...] = ()
     detail: str = ""
