@@ -68,7 +68,7 @@ Failures return `ok: false`:
 {
   "ok": false,
   "schema_version": 1,
-  "engine": { "name": "archguard", "version": "0.2.0" },
+  "engine": { "name": "archguard", "version": "0.3.0" },
   "error": {
     "code": "root_not_allowed",
     "message": "root is outside the allowed roots",

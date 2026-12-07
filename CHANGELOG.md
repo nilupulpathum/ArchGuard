@@ -2,7 +2,7 @@
 
 All notable changes to ArchGuard are documented in this file.
 
-## Unreleased (0.2.0)
+## 0.3.0 — Agentic skill v1 (S0–S6)
 
 ### Added
 
@@ -83,7 +83,9 @@ All notable changes to ArchGuard are documented in this file.
   layers".
 - The Python extractor skips files above `max_file_bytes` (default 1 MiB) with
   an `ExtractionWarning` instead of parsing them.
-- Version bumped to `0.2.0`.
+- Version bumped to `0.3.0` (agentic skill v1: S0–S6).
+- `docs/AGENTIC-SKILL.md` user guide: install per harness, claim limits,
+  security limits, troubleshooting.
 
 ### Removed
 

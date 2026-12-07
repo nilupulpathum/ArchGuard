@@ -43,7 +43,7 @@ one it knows even when the engine version looks compatible.
 ```json
 {
   "schema_version": 1,
-  "engine": { "name": "archguard", "version": "0.2.0" },
+  "engine": { "name": "archguard", "version": "0.3.0" },
   "project": "example-service",
   "config": {
     "source": "archguard.toml",
@@ -198,7 +198,7 @@ flatten-and-sort step.
 ```json
 {
   "schema_version": 1,
-  "engine": { "name": "archguard", "version": "0.2.0" },
+  "engine": { "name": "archguard", "version": "0.3.0" },
   "project": "example-service",
   "repository": {
     "root": "<absolute path>",
@@ -221,7 +221,7 @@ a finding.
 ```json
 {
   "schema_version": 1,
-  "engine": { "name": "archguard", "version": "0.2.0" },
+  "engine": { "name": "archguard", "version": "0.3.0" },
   "source": "builtin:default",
   "policy": { "name": "default", "version": "0.1.0" },
   "rules": [
@@ -246,7 +246,7 @@ exit code: a lookup that ran successfully but matched nothing still exits `0`.
 ```json
 {
   "schema_version": 1,
-  "engine": { "name": "archguard", "version": "0.2.0" },
+  "engine": { "name": "archguard", "version": "0.3.0" },
   "project": "example-service",
   "rule_id": "ARCH-001",
   "found": true,
@@ -292,7 +292,7 @@ added `"ok": true`. Failures return:
 {
   "ok": false,
   "schema_version": 1,
-  "engine": { "name": "archguard", "version": "0.2.0" },
+  "engine": { "name": "archguard", "version": "0.3.0" },
   "error": {
     "code": "root_not_allowed",
     "message": "root is outside the allowed roots",

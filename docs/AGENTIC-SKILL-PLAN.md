@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | In progress. S0–S6 implemented; S7–S8 pending. |
+| Status | In progress. S0–S7 implemented; S8 optional. |
 | Date | 2026-12-06 |
 | Source report | [agentic-skill-report.md](agentic-skill-report.md) |
 | Baseline commit | `c7d97cf` (M2 polish) |
@@ -844,12 +844,14 @@ python evals/run.py --mode deterministic
 
 **Acceptance.**
 
-- [ ] `pipx install "archguard[mcp]"` followed by `archguard-install` works on
-      a clean machine.
-- [ ] `uvx --from "archguard[mcp]" archguard-mcp --help` works without a
-      global install.
-- [ ] A wheel install can locate the skill files.
-- [ ] Docs match the shipped tool names and current OpenCode/Claude schemas.
+- [x] A wheel install into a clean venv runs `archguard --version`,
+      `archguard-mcp --help`, and `archguard-install --dry-run`, and
+      `importlib.resources` resolves the skill files.
+- [x] `uvx --from <wheel> archguard-mcp --help` works without a global
+      install. (PyPI path untested — no publish yet.)
+- [x] `docs/AGENTIC-SKILL.md` written: quickstart per harness, claim limits,
+      security limits, troubleshooting.
+- [x] Docs match the shipped tool names and current OpenCode/Claude schemas.
 
 **Out of scope.** Claude Code plugin marketplace listing, npm shim, Docker
 image.
@@ -1164,6 +1166,20 @@ Every release must keep the 133 baseline tests green and add tests for the new
 surface. A contract change requires a `schema_version` decision, a CHANGELOG
 entry, and a skill compatibility note.
 
+### Release checklist (0.3.0 and later)
+
+1. `python -m unittest discover -s tests` green on Ubuntu and Windows.
+2. `python -m archguard check . --fail-on error` passes with ARCH-001
+   evaluated, not skipped.
+3. `python evals/run.py` reports 0 failures.
+4. Wheel builds clean; a clean-venv install runs all three entry points and
+   resolves the skill resources.
+5. `uvx --from <artifact> archguard-mcp --help` works.
+6. Live-eval thresholds (opt-in): finding fidelity 100%, false-clean rate 0%,
+   correct invocation ≥ 90%, fix success ≥ 80%.
+7. CHANGELOG entry, version bump in `pyproject.toml` and `__init__.py`, doc
+   examples match the shipped version.
+
 ---
 
 ## 12. Mapping the rest of the ArchGuard roadmap
@@ -1298,13 +1314,14 @@ Defaults are in §4. Confirm or change these before S1:
 
 ### S7
 
-- [ ] Extras and entry points added.
-- [ ] Package data included.
-- [ ] Wheel install test added.
-- [ ] `uvx` smoke test added.
-- [ ] `docs/AGENTIC-SKILL.md` written.
-- [ ] README, ARCHITECTURE, ROADMAP, CHANGELOG updated.
-- [ ] Release checklist added.
+- [x] Extras and entry points added.
+- [x] Package data included.
+- [x] Wheel install verified (clean venv: all three entry points, skill
+      resources resolve).
+- [x] `uvx` smoke test passed (local wheel; PyPI path pending publish).
+- [x] `docs/AGENTIC-SKILL.md` written.
+- [x] README, ARCHITECTURE, ROADMAP, CHANGELOG updated.
+- [x] Release checklist added.
 
 ### S8 (optional)
 

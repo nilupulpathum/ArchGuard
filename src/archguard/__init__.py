@@ -5,4 +5,4 @@ management, a structured rule/policy model, and a minimal CLI. Rule
 *evaluation* (``archguard check``) arrives in milestone 2.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

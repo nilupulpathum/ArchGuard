@@ -9,11 +9,11 @@ static analysis decides what it can; an LLM reasons only over gathered
 evidence where deterministic analysis is insufficient. Security-critical
 checks are never left to an LLM alone.
 
-> **Status: Milestone 2 (deterministic check engine).** Repository inventory,
-> configuration, a structured rule/policy model, the `analyze` and `rules`
-> CLI commands, plus `archguard check <repository>` evaluating architecture
-> rules (layering, circular dependencies) with structured findings, a policy
-> gate, JSON/text reports, and exit codes. See `docs/ROADMAP.md`.
+> **Status: 0.3.0 (agentic skill v1).** Everything in Milestone 2, plus a
+> JSON contract (`docs/JSON-CONTRACT.md`), `archguard explain`, an MCP server
+> (`archguard-mcp`), a portable skill (`src/archguard_skill/`), an installer
+> (`archguard-install`), and deterministic evals (`evals/`). User guide:
+> `docs/AGENTIC-SKILL.md`. See `docs/ROADMAP.md`.
 
 ## Principles
 
