@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Planning only. No implementation started. |
+| Status | In progress. S0–S2 implemented; S3–S8 pending. |
 | Date | 2026-12-06 |
 | Source report | [agentic-skill-report.md](agentic-skill-report.md) |
 | Baseline commit | `c7d97cf` (M2 polish) |
@@ -1245,11 +1245,11 @@ Defaults are in §4. Confirm or change these before S1:
 
 ### S2
 
-- [ ] `application/explain.py` added.
-- [ ] `archguard explain` added.
-- [ ] Explain bounds and no-file-content rule tested.
-- [ ] Cycle context tested.
-- [ ] CLI and MCP share one explain function.
+- [x] `application/explain.py` added.
+- [x] `archguard explain` added.
+- [x] Explain bounds and no-file-content rule tested.
+- [x] Cycle context tested.
+- [ ] CLI and MCP share one explain function. (MCP side lands in S3.)
 
 ### S3
 

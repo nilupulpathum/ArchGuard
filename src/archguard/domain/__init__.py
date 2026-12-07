@@ -11,6 +11,7 @@ from .findings import (
     severity_rank,
 )
 from .gate import GateReport, evaluate_gate
+from .graph import find_cycles
 from .repository import RepositoryModel, SourceFile
 from .rules import (
     ArchitectureRule,
@@ -42,6 +43,7 @@ __all__ = [
     "SourceFile",
     "evaluate_gate",
     "finding_to_dict",
+    "find_cycles",
     "rule_from_dict",
     "rule_outcome_to_dict",
     "rule_to_dict",

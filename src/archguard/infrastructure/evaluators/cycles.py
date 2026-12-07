@@ -1,19 +1,21 @@
 """ARCH-002: circular module dependencies.
 
-Detects cycles in the resolved internal import graph using an iterative
-depth-first traversal (avoids recursion-depth problems). Produces one finding
-per cycle with the complete dependency chain in the evidence.
+Produces one finding per cycle with the complete dependency chain in the
+evidence. Cycle detection itself is a pure domain function
+(``domain.graph.find_cycles``) so the explain use case can reuse it without
+importing an adapter.
 """
 
 from __future__ import annotations
 
-from ...domain.code_model import CodeModel, ImportEdge
+from ...domain.code_model import CodeModel
 from ...domain.findings import (
     Finding,
     Location,
     RuleOutcome,
     RuleStatus,
 )
+from ...domain.graph import find_cycles
 from ...domain.rules import ArchitectureRule
 
 RULE_ID = "ARCH-002"
@@ -26,7 +28,7 @@ def evaluate_cycles(
 ) -> RuleOutcome:
     """Evaluate ARCH-002 against the resolved import graph."""
     edges = model.resolved_edges()
-    cycles = _find_cycles(edges)
+    cycles = find_cycles(edges)
 
     findings: list[Finding] = []
     for cycle in cycles:
@@ -53,69 +55,3 @@ def evaluate_cycles(
             findings=tuple(findings),
         )
     return RuleOutcome(rule=rule, status=RuleStatus.PASSED)
-
-
-def _build_adjacency(edges: tuple[ImportEdge, ...]):
-    """Return (adjacency, nodes) for resolved edges that have a target."""
-    adj: dict[str, set[str]] = {}
-    nodes: set[str] = set()
-    for edge in edges:
-        if edge.resolved is None:
-            nodes.add(edge.importer)
-            continue
-        adj.setdefault(edge.importer, set()).add(edge.resolved)
-        nodes.add(edge.importer)
-        nodes.add(edge.resolved)
-    return adj, nodes
-
-
-def _canon(cycle: list[str]) -> tuple[str, ...]:
-    """Canonical rotation of a cycle (drops the repeated closing node)."""
-    body = cycle[:-1]
-    if not body:
-        return tuple(cycle)
-    min_i = min(range(len(body)), key=lambda i: body[i])
-    return tuple(body[min_i:] + body[:min_i])
-
-
-def _find_cycles(edges: tuple[ImportEdge, ...]) -> list[list[str]]:
-    """Find all distinct cycles in the import graph, deterministically."""
-    adj, nodes = _build_adjacency(edges)
-    cycles: list[list[str]] = []
-    seen_cycles: set[tuple[str, ...]] = set()
-    discovered: set[str] = set()
-
-    for start in sorted(nodes):
-        if start in discovered or start not in adj:
-            continue
-        discovered.add(start)
-        # Stack of (node, iterator over its sorted neighbors).
-        stack = [(start, iter(sorted(adj[start])))]
-        path = [start]
-        on_path = {start}
-        while stack:
-            node, it = stack[-1]
-            advanced = False
-            for nxt in it:
-                if nxt in on_path:
-                    # Back-edge: a cycle from nxt back to nxt.
-                    idx = path.index(nxt)
-                    cycle = path[idx:] + [nxt]
-                    canon = _canon(cycle)
-                    if canon not in seen_cycles:
-                        seen_cycles.add(canon)
-                        cycles.append(cycle)
-                elif nxt not in discovered:
-                    discovered.add(nxt)
-                    path.append(nxt)
-                    on_path.add(nxt)
-                    stack.append((nxt, iter(sorted(adj.get(nxt, ())))))
-                    advanced = True
-                    break
-            if not advanced:
-                stack.pop()
-                finished = path.pop()
-                on_path.discard(finished)
-
-    cycles.sort(key=lambda c: _canon(c))
-    return cycles

@@ -41,7 +41,7 @@ def canonical_json(payload: Any) -> str:
     )
 
 
-def _engine_block() -> dict[str, Any]:
+def engine_block() -> dict[str, Any]:
     return {"name": ENGINE_NAME, "version": __version__}
 
 
@@ -217,7 +217,7 @@ def check_report_to_dict(
 
     return {
         "schema_version": SCHEMA_VERSION,
-        "engine": _engine_block(),
+        "engine": engine_block(),
         "project": report.project,
         "config": {
             "source": config_source,
@@ -257,7 +257,7 @@ def analysis_report_to_dict(
     """Serialize an :class:`AnalysisReport` with contract provenance."""
     return {
         "schema_version": SCHEMA_VERSION,
-        "engine": _engine_block(),
+        "engine": engine_block(),
         **report.summary(),
         "policy_source": policy_source,
     }
@@ -267,8 +267,31 @@ def rules_to_dict(policy: Policy, source: str) -> dict[str, Any]:
     """Serialize a policy and its rules with contract provenance."""
     return {
         "schema_version": SCHEMA_VERSION,
-        "engine": _engine_block(),
+        "engine": engine_block(),
         "source": source,
         "policy": policy.summary(),
         "rules": [rule_to_dict(rule) for rule in policy.rules],
+    }
+
+
+def explain_result_to_dict(
+    result: Any, *, project: str | None = None
+) -> dict[str, Any]:
+    """Serialize an ``ExplainResult`` with contract provenance.
+
+    The parameter is typed ``Any`` so the serializer never imports the explain
+    use case; that would create a module cycle with ``explain`` importing
+    ``coverage_for``.
+    """
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "engine": engine_block(),
+        "project": project,
+        "rule_id": result.rule_id,
+        "found": result.found,
+        "match_count": result.match_count,
+        "matches": list(result.matches),
+        "available": list(result.available),
+        "coverage": result.coverage,
+        "truncated": result.truncated,
     }

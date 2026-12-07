@@ -4,6 +4,9 @@
 * ``archguard check <repository>`` — deterministic architecture check
   (Milestone 2): rule evaluation, policy gate, and exit codes.
 * ``archguard rules`` — list the rules in the active policy.
+* ``archguard explain <repository>`` — explain one finding with its import
+  edges, layer placement, and cycle context. ``found`` is the signal, not the
+  exit code.
 """
 
 from __future__ import annotations
@@ -16,10 +19,12 @@ from pathlib import Path
 from . import __version__
 from .application.analyze import analyze_repository
 from .application.check import check_repository
+from .application.explain import explain_finding
 from .application.reporting import (
     analysis_report_to_dict,
     check_report_to_dict,
     exit_code_for,
+    explain_result_to_dict,
     rules_to_dict,
 )
 from .config import (
@@ -90,6 +95,34 @@ def build_parser() -> argparse.ArgumentParser:
         help="Directory of *.toml rule files (default: built-in policy).",
     )
     rules.add_argument(
+        "--format", choices=("text", "json"), default="text", help="Output format."
+    )
+
+    explain = subparsers.add_parser(
+        "explain",
+        help="Explain one finding with its import-edge and layer context.",
+    )
+    explain.add_argument("repository", help="Path to the repository to check.")
+    explain.add_argument(
+        "--config",
+        default=None,
+        help=f"Explicit config file (default: search for {CONFIG_FILENAME}).",
+    )
+    explain.add_argument(
+        "--rule", required=True, help="Rule id of the finding, e.g. ARCH-001."
+    )
+    explain.add_argument(
+        "--path",
+        required=True,
+        help="Repository-relative path of the finding location.",
+    )
+    explain.add_argument(
+        "--line",
+        type=int,
+        default=None,
+        help="Filter findings to this line number.",
+    )
+    explain.add_argument(
         "--format", choices=("text", "json"), default="text", help="Output format."
     )
     return parser
@@ -203,6 +236,48 @@ def _format_check_text(report, config_path: Path | None) -> str:
     return "\n".join(lines)
 
 
+def _format_explain_text(result: object) -> str:
+    from .application.explain import ExplainResult
+
+    assert isinstance(result, ExplainResult)
+    lines = [f"ArchGuard explain: {result.rule_id}"]
+    if not result.found:
+        lines.append(
+            f"No finding matched ({result.match_count} matches). "
+            f"Available findings: {len(result.available)}"
+        )
+        for item in result.available:
+            line = f":{item['line']}" if item["line"] is not None else ""
+            lines.append(f"  {item['rule_id']} {item['path']}{line}")
+        return "\n".join(lines)
+    lines.append(f"Matches: {result.match_count}")
+    for match in result.matches:
+        finding = match["finding"]
+        location = finding["location"]
+        line = f":{location['line']}" if location["line"] is not None else ""
+        lines.append(f"  {location['path']}{line} — {finding['message']}")
+        lines.append(f"    Evidence: {finding['evidence']}")
+        module = match["module"]
+        if module is not None:
+            lines.append(
+                f"    Module: {module['path']} ({module['language']}, "
+                f"{module['import_count']} imports)"
+            )
+        for edge in match["outgoing_edges"]:
+            target = edge["resolved"] or f"{edge['target']} (unresolved)"
+            lines.append(
+                f"    -> {target} [{edge['target_layer'] or 'no layer'}] "
+                f"line {edge['line']}"
+            )
+        if match["cycle"]:
+            lines.append(f"    Cycle: {' -> '.join(match['cycle'])}")
+    coverage = result.coverage
+    lines.append(
+        f"Coverage: {'complete' if coverage.get('complete') else 'incomplete'}"
+    )
+    return "\n".join(lines)
+
+
 def cmd_analyze(args: argparse.Namespace) -> int:
     repo_root = Path(args.repository)
     if not repo_root.is_dir():
@@ -236,29 +311,40 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     return 0
 
 
+def _compose_check(args: argparse.Namespace):
+    """Resolve config/policy and run the check use case (shared by commands).
+
+    Raises ConfigError/RuleDefinitionError for usage errors and anything else
+    for internal errors; callers map those to exit codes.
+    """
+    repo_root = Path(args.repository)
+    if args.config:
+        config = load_config(args.config)
+        config_path = Path(args.config)
+    else:
+        config, config_path = load_effective_config(repo_root)
+    fail_on = RuleSeverity(getattr(args, "fail_on", None) or RuleSeverity.ERROR.value)
+    policy, _ = load_policy(config, repo_root)
+    report = check_repository(
+        repo_root,
+        config=config,
+        policy=policy,
+        reader=default_reader(config),
+        extractors=default_extractors(repo_root),
+        evaluators=default_evaluators(),
+        fail_on=fail_on,
+        capabilities=EXTRACTOR_CAPABILITIES,
+    )
+    return report, config_path
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     repo_root = Path(args.repository)
     if not repo_root.is_dir():
         print(f"error: not a directory: {repo_root}", file=sys.stderr)
         return 2
     try:
-        if args.config:
-            config = load_config(args.config)
-            config_path = Path(args.config)
-        else:
-            config, config_path = load_effective_config(repo_root)
-        fail_on = RuleSeverity(args.fail_on)
-        policy, _ = load_policy(config, repo_root)
-        report = check_repository(
-            repo_root,
-            config=config,
-            policy=policy,
-            reader=default_reader(config),
-            extractors=default_extractors(repo_root),
-            evaluators=default_evaluators(),
-            fail_on=fail_on,
-            capabilities=EXTRACTOR_CAPABILITIES,
-        )
+        report, config_path = _compose_check(args)
     except (ConfigError, RuleDefinitionError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -281,6 +367,32 @@ def cmd_check(args: argparse.Namespace) -> int:
     else:
         print(_format_check_text(report, config_path))
     return exit_code_for(report)
+
+
+def cmd_explain(args: argparse.Namespace) -> int:
+    repo_root = Path(args.repository)
+    if not repo_root.is_dir():
+        print(f"error: not a directory: {repo_root}", file=sys.stderr)
+        return 2
+    try:
+        report, _ = _compose_check(args)
+        result = explain_finding(report, args.rule, args.path, args.line)
+    except (ConfigError, RuleDefinitionError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # internal ArchGuard error
+        print(f"error: {exc}", file=sys.stderr)
+        return 3
+    if args.format == "json":
+        print(
+            json.dumps(
+                explain_result_to_dict(result, project=report.project),
+                indent=2,
+            )
+        )
+    else:
+        print(_format_explain_text(result))
+    return 0
 
 
 def cmd_rules(args: argparse.Namespace) -> int:
@@ -313,5 +425,7 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_check(args)
     if args.command == "rules":
         return cmd_rules(args)
+    if args.command == "explain":
+        return cmd_explain(args)
     parser.error(f"unknown command: {args.command}")
     return 2

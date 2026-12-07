@@ -238,6 +238,49 @@ a finding.
 }
 ```
 
+## `archguard explain --format json`
+
+Explains findings the engine already reported. `found` is the signal, not the
+exit code: a lookup that ran successfully but matched nothing still exits `0`.
+
+```json
+{
+  "schema_version": 1,
+  "engine": { "name": "archguard", "version": "0.2.0" },
+  "project": "example-service",
+  "rule_id": "ARCH-001",
+  "found": true,
+  "match_count": 1,
+  "matches": [
+    {
+      "finding": { "rule_id": "ARCH-001", "location": { "path": "src/domain/order.py", "line": 1 }, "...": "..." },
+      "rule": { "id": "ARCH-001", "title": "...", "category": "architecture", "severity": "error", "evaluation": "deterministic" },
+      "module": { "path": "src/domain/order.py", "language": "python", "import_count": 1 },
+      "outgoing_edges": [
+        { "importer": "src/domain/order.py", "importer_layer": "domain",
+          "target": "src.ui.views", "resolved": "src/ui/views.py",
+          "target_layer": "ui", "line": 1 }
+      ],
+      "incoming_edges": [],
+      "cycle": null,
+      "coverage": { "...": "..." }
+    }
+  ],
+  "available": [],
+  "coverage": { "...": "..." },
+  "truncated": false
+}
+```
+
+- `matches` are all findings for the rule at the requested path (and line, when
+  given). Outgoing and incoming edges are bounded to 100 each.
+- `available` lists up to 20 `(rule_id, path, line)` tuples when nothing
+  matched, so the caller can correct the query.
+- `cycle` is present only for `ARCH-002` findings and is the cycle containing
+  the requested path.
+- No source file contents are read. Evidence is paths, lines, import names,
+  and configured layers only.
+
 ## Exit codes
 
 The exit-code contract is unchanged from ADR-006:

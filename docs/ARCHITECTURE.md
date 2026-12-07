@@ -28,6 +28,9 @@ CLI (cli.py, __main__.py)
   infrastructure. Policy defaults come from `domain/builtin_rules.py`.
   `reporting.py` is the single JSON serializer for every adapter; it implements
   the versioned contract documented in `docs/JSON-CONTRACT.md`.
+  `explain.py` gives one reported finding its import-edge, layer, cycle, and
+  coverage context (paths and line numbers only; file contents are never
+  read), and both the CLI and the future MCP tool call it.
 - **infrastructure/** adapts to the outside world: `os.walk` scanning, TOML
   parsing, policy loading (`policy_loader.py`), the Python import extractor
   (`ast`), and the rule evaluators (layering, cycles).

@@ -28,6 +28,9 @@ All notable changes to ArchGuard are documented in this file.
   extraction warning.
 - `tests/test_reporting.py` for canonical JSON, fingerprints, coverage, exit
   codes, compaction, and finding truncation.
+- `application/explain.py` and `archguard explain`, which explain one finding
+  with module, import-edge, layer, cycle, and coverage context without reading
+  source file contents. Documented in `docs/JSON-CONTRACT.md`.
 
 ### Changed
 
