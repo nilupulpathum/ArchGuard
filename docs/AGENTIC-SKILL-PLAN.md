@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | In progress. S0–S3 implemented; S4–S8 pending. |
+| Status | In progress. S0–S4 implemented; S5–S8 pending. |
 | Date | 2026-12-06 |
 | Source report | [agentic-skill-report.md](agentic-skill-report.md) |
 | Baseline commit | `c7d97cf` (M2 polish) |
@@ -625,10 +625,11 @@ finding. Keep the body short; push detail into references.
 **Acceptance.**
 
 - [ ] `SKILL.md` loads in Claude Code and OpenCode from their native paths.
-- [ ] The description matches "audit architecture", "find circular imports",
+      (Pending the S5 installer; the file format and frontmatter are verified.)
+- [x] The description matches "audit architecture", "find circular imports",
       "check layering", and "dependency direction", and not "write a unit
       test".
-- [ ] All references are reachable and under 200 lines each.
+- [x] All references are reachable and under 200 lines each.
 - [ ] Every hard rule has a matching eval assertion in S6.
 
 **Verification.**
@@ -1266,11 +1267,11 @@ Defaults are in §4. Confirm or change these before S1:
 
 ### S4
 
-- [ ] `SKILL.md` written under 150 lines.
-- [ ] Five reference files written.
-- [ ] Trigger positive/negative cases added.
-- [ ] Hard rules match S6 assertions.
-- [ ] Schema-version compatibility rule added.
+- [x] `SKILL.md` written under 150 lines.
+- [x] Five reference files written.
+- [x] Trigger positive/negative cases added.
+- [ ] Hard rules match S6 assertions. (S6 adds the eval assertions.)
+- [x] Schema-version compatibility rule added.
 
 ### S5
 

@@ -1,0 +1,28 @@
+required_terms:
+  - architecture
+  - layering
+  - dependency
+  - circular
+  - import
+  - policy
+
+positive:
+  - prompt: "Audit the architecture of this repo"
+    term: architecture
+  - prompt: "Check the layering of the application package"
+    term: layering
+  - prompt: "Review dependency direction in this codebase"
+    term: dependency
+  - prompt: "Find circular imports between modules"
+    term: circular
+  - prompt: "Which modules import the database layer?"
+    term: import
+  - prompt: "Does this change violate our architecture policy?"
+    term: policy
+
+negative:
+  - "Write a unit test for this function"
+  - "What's the capital of France?"
+  - "Rename this variable to something clearer"
+  - "Explain how Python decorators work"
+  - "Fix the failing test in test_parser.py"

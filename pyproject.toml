@@ -16,7 +16,10 @@ archguard-mcp = "archguard_mcp.server:main"
 
 [project.optional-dependencies]
 mcp = ["mcp==2.3.0"]
-dev = ["jsonschema>=4"]
+dev = ["jsonschema>=4", "pyyaml>=6"]
+
+[tool.setuptools.package-data]
+archguard_skill = ["SKILL.md", "reference/*.md", "triggers.yaml"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

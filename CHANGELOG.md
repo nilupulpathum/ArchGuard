@@ -42,6 +42,13 @@ All notable changes to ArchGuard are documented in this file.
 - MCP size limits (`ARCHGUARD_MAX_FILES`, `ARCHGUARD_MAX_TOTAL_BYTES`,
   `ARCHGUARD_MAX_FINDINGS`) and structured `ok: false` errors with stable
   codes.
+- `src/archguard_skill/`, the portable skill: `SKILL.md` with portable
+  frontmatter, five reference documents, and `triggers.yaml`. The body states
+  the evidence-only trust rule, the fix loop, coverage reporting, and schema
+  version compatibility.
+- `tests/test_skill_triggers.py`, a vocabulary and structure check for the
+  skill description, positive and negative prompts, reference links, and hard
+  rules.
 
 ### Changed
 
