@@ -1,3 +1,5 @@
+import { greeting } from "./util";
+
 export function hello(): string {
-  return "hello";
+  return greeting();
 }

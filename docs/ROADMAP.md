@@ -28,6 +28,5 @@ design: [docs/agentic-skill-report.md](agentic-skill-report.md). Delivery
 decisions D1–D10: [ADR-007](adr/ADR-007-agentic-skill-delivery.md).
 User guide: [docs/AGENTIC-SKILL.md](AGENTIC-SKILL.md).
 
-Status: S0–S6 done and released as `0.3.0` (contract, explain, MCP server,
-skill, installer, evals). S7 distribution docs are in progress; S8
-language-agnostic plumbing is optional follow-up.
+Status: S0–S8 done, released as `0.3.0` (contract, explain, MCP server, skill,
+installer, evals, distribution docs, TypeScript/JavaScript extraction).

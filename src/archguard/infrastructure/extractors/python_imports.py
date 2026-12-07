@@ -10,15 +10,19 @@ from __future__ import annotations
 
 import ast
 import os
-from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any
 
 from ...domain.code_model import CodeModule, ImportEdge
-from ...domain.extraction import ExtractionWarning
+from ...domain.extraction import (
+    ExtractionResult,
+    ExtractionWarning,
+    RepositoryExtraction,
+)
+from .python_resolver import PythonModuleResolver
 
-# ``ExtractionWarning`` is re-exported here for compatibility; it now lives in
-# the domain layer because extraction outcomes are not infrastructure.
+# ``ExtractionWarning``, ``ExtractionResult``, and ``RepositoryExtraction`` are
+# re-exported here for compatibility; they now live in the domain layer
+# because extraction outcomes are not infrastructure.
 __all__ = [
     "DEFAULT_MAX_FILE_BYTES",
     "ExtractionResult",
@@ -30,18 +34,6 @@ __all__ = [
 
 #: Files larger than this are skipped with a warning instead of parsed.
 DEFAULT_MAX_FILE_BYTES = 1024 * 1024
-
-
-@dataclass(frozen=True)
-class ExtractionResult:
-    """Outcome of extracting one Python file."""
-
-    module: CodeModule | None
-    warnings: tuple[ExtractionWarning, ...] = ()
-
-    @property
-    def succeeded(self) -> bool:
-        return self.module is not None
 
 
 class PythonImportExtractor:
@@ -56,6 +48,7 @@ class PythonImportExtractor:
         if max_file_bytes < 0:
             raise ValueError("max_file_bytes must be non-negative")
         self._repo_root = Path(repo_root).resolve()
+        self._resolver = PythonModuleResolver(self._repo_root)
         self._max_file_bytes = max_file_bytes
 
     def extract(self, source_file) -> ExtractionResult:
@@ -120,7 +113,8 @@ class PythonImportExtractor:
                         importer=importer,
                         target=alias.name,
                         line=node.lineno,
-                        resolved=self._resolve(alias.name, importer),
+                        resolved=self._resolver.resolve_absolute(alias.name),
+                        language="python",
                     )
             elif isinstance(node, ast.ImportFrom):
                 for alias in node.names:
@@ -128,11 +122,11 @@ class PythonImportExtractor:
                     if node.level == 0:
                         # Absolute import: ``from pkg.sub import thing``.
                         target = f"{node.module}.{name}"
-                        resolved = self._resolve(target, importer)
+                        resolved = self._resolver.resolve_absolute(target)
                     else:
                         # Relative import: ``from .pkg import thing``.
-                        resolved = self._resolve_relative_member(
-                            node.module, node.level, importer, name
+                        resolved = self._resolver.resolve_relative(
+                            importer, node.level, node.module, name
                         )
                         target = (
                             f".{name}" if node.module is None else f"{node.module}.{name}"
@@ -142,92 +136,8 @@ class PythonImportExtractor:
                         target=target,
                         line=node.lineno,
                         resolved=resolved,
+                        language="python",
                     )
-
-    def _resolve_relative_module(
-        self, module: str | None, level: int, importer: str
-    ) -> str | None:
-        """Resolve the package a relative import points to, or None."""
-        importer_parts = importer.split("/")[:-1]  # drop file name
-        base_parts = importer_parts[: len(importer_parts) - (level - 1)] if level > 1 else importer_parts
-        if len(base_parts) < 1:
-            return None
-        if module:
-            base_parts = base_parts + module.split(".")
-        return "/".join(base_parts)
-
-    def _resolve_relative_member(
-        self, module: str | None, level: int, importer: str, name: str
-    ) -> str | None:
-        """Resolve a relative import to a repo-relative path, or None.
-
-        ``from .X import Y`` depends on module ``X`` itself; ``from . import
-        Y`` depends on submodule ``Y`` of the current package.
-        """
-        package = self._resolve_relative_module(module, level, importer)
-        if package is None:
-            return None
-        if module is not None:
-            # ``from .X import Y``: the dependency is on module X itself.
-            candidate = f"{package}.py"
-            if self._exists_local(candidate):
-                return candidate
-            candidate = f"{package}/__init__.py"
-            if self._exists_local(candidate):
-                return package
-            return None
-        # ``from . import Y``: Y is a submodule of the current package.
-        candidate = f"{package}/{name}.py"
-        if self._exists_local(candidate):
-            return candidate
-        candidate = f"{package}/{name}/__init__.py"
-        if self._exists_local(candidate):
-            return f"{package}/{name}"
-        return None
-
-
-    def _resolve(self, target: str, importer: str) -> str | None:
-        """Resolve an import target to a repo-relative path, or None.
-
-        Conservative: only returns a path when the module or package clearly
-        exists in the repository. External and ambiguous targets stay None.
-        """
-        parts = target.split(".")
-        # Try the module as a file (parts joined, plus .py).
-        for i in range(len(parts), 0, -1):
-            candidate = "/".join(parts[:i]) + ".py"
-            if self._exists_local(candidate):
-                return candidate
-        # Try as a package (candidate/__init__.py).
-        candidate = "/".join(parts) + "/__init__.py"
-        if self._exists_local(candidate):
-            return "/".join(parts)
-        return None
-
-    def _exists_local(self, repo_relative: str) -> bool:
-        return (self._repo_root / repo_relative).is_file()
-
-
-@dataclass(frozen=True)
-class RepositoryExtraction:
-    """Result of extracting every Python file in a repository."""
-
-    modules: dict[str, CodeModule]
-    warnings: tuple[ExtractionWarning, ...]
-
-    @property
-    def module_count(self) -> int:
-        return len(self.modules)
-
-    @property
-    def warning_count(self) -> int:
-        return len(self.warnings)
-
-    def to_code_model(self, repository) -> Any:
-        from ...domain.code_model import CodeModel
-
-        return CodeModel(repository=repository, modules=self.modules)
-
 
 def extract_repository(repository, extractor) -> RepositoryExtraction:
     """Extract imports for every Python file in ``repository``.

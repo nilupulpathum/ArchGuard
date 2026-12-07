@@ -129,13 +129,14 @@ def check_repository(
 def _build_code_model(repository, extractors):
     modules = {}
     warnings: list[ExtractionWarning] = []
-    python_files = sorted(
-        (f for f in repository.files if f.language == "python"),
-        key=lambda f: f.path,
-    )
-    extractor = extractors.get("python")
-    if extractor is not None:
-        for source_file in python_files:
+    by_language: dict[str, list] = {}
+    for source_file in repository.files:
+        by_language.setdefault(source_file.language, []).append(source_file)
+    for language in sorted(by_language):
+        extractor = extractors.get(language)
+        if extractor is None:
+            continue
+        for source_file in sorted(by_language[language], key=lambda f: f.path):
             result = extractor.extract(source_file)
             if result.succeeded and result.module is not None:
                 modules[result.module.path] = result.module

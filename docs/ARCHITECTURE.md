@@ -64,6 +64,14 @@ for one release.
   stdlib `ast`-based, conservative extraction with warnings for syntax errors
   and unreadable files. `ExtractionWarning` itself is a domain result type
   (`domain/extraction.py`), re-exported by the extractor for compatibility.
+  Parsing and path resolution are split: `python_resolver.py` owns the
+  repository-layout knowledge.
+- **TypeScript/JavaScript extractor**
+  (`infrastructure/extractors/typescript_imports.py`): conservative regex
+  extraction (no parser dependency). Relative specifiers resolve with
+  extension and index probing; bare specifiers stay unresolved. Both languages
+  feed the same rules through the extractor registry; `ImportEdge.language`
+  records which extractor produced each edge.
 - **Architecture layers** (`config.py`): additive `[architecture.layers]`
   section defining an outermost→innermost topology; validated for overlapping
   prefixes.
@@ -113,8 +121,9 @@ for one release.
 ## Extension points (for later milestones, not built yet)
 
 - **Language analyzers**: additional extractors (e.g. symbols, call graphs)
-  that enrich `CodeModel`. M2 only performs conservative Python import
-  analysis.
+  that enrich `CodeModel`. Python has full `ast` extraction (tier 1);
+  TypeScript/JavaScript has conservative regex extraction (tier 2). Both feed
+  the same rules through the extractor registry.
 - **More rules**: registered in the explicit `EVALUATORS` map when an actual
   requirement justifies them.
 - **LLM reasoning layer**: consumes deterministic evidence + findings for

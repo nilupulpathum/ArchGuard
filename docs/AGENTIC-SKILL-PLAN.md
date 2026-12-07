@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | In progress. S0–S7 implemented; S8 optional. |
+| Status | Complete. S0–S8 implemented. |
 | Date | 2026-12-06 |
 | Source report | [agentic-skill-report.md](agentic-skill-report.md) |
 | Baseline commit | `c7d97cf` (M2 polish) |
@@ -1323,14 +1323,18 @@ Defaults are in §4. Confirm or change these before S1:
 - [x] README, ARCHITECTURE, ROADMAP, CHANGELOG updated.
 - [x] Release checklist added.
 
-### S8 (optional)
+### S8
 
-- [ ] Extractor/resolver split.
-- [ ] `ImportEdge.language` added.
-- [ ] Registry dispatch replaces Python filters.
-- [ ] Per-language coverage extended.
-- [ ] Python snapshots unchanged.
-- [ ] TypeScript extractor and mixed-language fixture added.
+- [x] Extractor/resolver split (`python_resolver.py`, `TypeScriptModuleResolver`).
+- [x] `ImportEdge.language` added.
+- [x] Registry dispatch replaces the Python-only filter in `_build_code_model`.
+- [x] Per-language coverage extended (typescript/javascript tier 2 in
+      `EXTRACTOR_CAPABILITIES`).
+- [x] Python snapshots unchanged (all pre-existing tests green unmodified,
+      except `test_reporting` now pins explicit capabilities).
+- [x] TypeScript extractor and mixed-language fixture added.
+- [x] No ARCH-003: ARCH-001/002 already evaluate every language's resolved
+      edges, and no banned-import policy was specified. No contract change.
 
 ---
 

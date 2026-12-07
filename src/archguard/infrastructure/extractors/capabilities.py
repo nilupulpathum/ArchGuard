@@ -12,4 +12,8 @@ from typing import Any
 
 EXTRACTOR_CAPABILITIES: dict[str, dict[str, Any]] = {
     "python": {"tier": 1, "available": True},
+    # Tier 2: conservative regex extraction. Relative specifiers resolve;
+    # bare and external specifiers are counted as unresolved.
+    "typescript": {"tier": 2, "available": True},
+    "javascript": {"tier": 2, "available": True},
 }

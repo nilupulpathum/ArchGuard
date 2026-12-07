@@ -75,9 +75,8 @@ fixtures:
     outcomes:
       ARCH-001: skipped
     coverage:
-      complete: false
-      not_analyzed:
-        typescript: 1
+      complete: true
+      not_analyzed: {}
 
   - name: config-invalid
     error_code: config_invalid

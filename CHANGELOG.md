@@ -86,6 +86,11 @@ All notable changes to ArchGuard are documented in this file.
 - Version bumped to `0.3.0` (agentic skill v1: S0–S6).
 - `docs/AGENTIC-SKILL.md` user guide: install per harness, claim limits,
   security limits, troubleshooting.
+- S8 language-agnostic plumbing: `ImportEdge.language`, `ExtractionResult` and
+  `RepositoryExtraction` moved to `domain/extraction.py`, `LanguageExtractor`
+  port, Python parse/resolve split, registry dispatch in `_build_code_model`,
+  and a conservative TypeScript/JavaScript extractor (tier 2). ARCH-001 and
+  ARCH-002 evaluate all languages with no contract change; no new rule added.
 
 ### Removed
 

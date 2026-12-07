@@ -33,6 +33,11 @@ True only when both conditions hold:
 1. Every inventoried source language has a working extractor.
 2. There are no extraction warnings.
 
+Python is tier 1 (full AST extraction). TypeScript and JavaScript are tier 2
+(conservative regex extraction): relative specifiers resolve, bare and
+external specifiers are counted as unresolved. A tier 2 language still counts
+as analyzed — `complete` can be true with tier 2 languages present.
+
 Unresolved external imports do not make coverage incomplete. Importing
 `requests` or `pathlib` is normal. Those edges are reported, not analyzed as
 local dependencies.
@@ -54,7 +59,9 @@ repository is clean."
 
 A low rate is not automatically a bug. It means many imports point outside the
 repository or could not be matched to local modules. The layering rule only
-judges edges that resolved to a local module.
+judges edges that resolved to a local module. TypeScript reports more
+unresolved edges than Python by design: every bare specifier (`react`,
+`node:path`) is an external import, not a missed dependency.
 
 Report the number when it is low enough to matter. A rate of 0.98 and a rate of
 0.4 support different levels of confidence.

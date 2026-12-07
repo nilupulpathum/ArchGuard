@@ -29,7 +29,6 @@ from archguard.domain.rules import (
     RuleCategory,
     RuleSeverity,
 )
-from archguard.infrastructure.extractors.capabilities import EXTRACTOR_CAPABILITIES
 
 try:  # unittest discover imports test modules from the tests directory
     from golden_support import (
@@ -198,7 +197,9 @@ class CoverageTests(unittest.TestCase):
             ),
             repository=repository,
             code_model=code_model,
-            capabilities=EXTRACTOR_CAPABILITIES,
+            # Pinned capabilities: typescript has no working extractor here,
+            # so this stays a not-analyzed case even as real support grows.
+            capabilities={"python": {"tier": 1, "available": True}},
         )
 
         coverage = coverage_for(report)

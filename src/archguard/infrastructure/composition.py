@@ -13,6 +13,7 @@ from pathlib import Path
 from ..config import ArchguardConfig
 from .evaluators import EVALUATORS
 from .extractors.python_imports import PythonImportExtractor
+from .extractors.typescript_imports import TypeScriptImportExtractor
 from .filesystem import FilesystemRepositoryReader
 
 
@@ -21,9 +22,14 @@ def default_reader(config: ArchguardConfig) -> FilesystemRepositoryReader:
     return FilesystemRepositoryReader(exclude_paths=config.exclude_paths)
 
 
-def default_extractors(root: str | Path) -> dict[str, PythonImportExtractor]:
-    """Return the built-in extractor registry for ``root``."""
-    return {"python": PythonImportExtractor(root)}
+def default_extractors(root: str | Path) -> dict[str, object]:
+    """Return the built-in extractor registry, keyed by language."""
+    typescript = TypeScriptImportExtractor(root)
+    return {
+        "python": PythonImportExtractor(root),
+        "typescript": typescript,
+        "javascript": typescript,
+    }
 
 
 def default_evaluators() -> dict[str, object]:

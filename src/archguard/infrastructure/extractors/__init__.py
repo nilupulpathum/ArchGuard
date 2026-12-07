@@ -1,4 +1,4 @@
-"""Language extractors for the M2 code model."""
+"""Language extractors for the code model."""
 
 from .capabilities import EXTRACTOR_CAPABILITIES
 from .python_imports import (
@@ -9,6 +9,11 @@ from .python_imports import (
     RepositoryExtraction,
     extract_repository,
 )
+from .python_resolver import PythonModuleResolver
+from .typescript_imports import (
+    TypeScriptImportExtractor,
+    TypeScriptModuleResolver,
+)
 
 __all__ = [
     "DEFAULT_MAX_FILE_BYTES",
@@ -16,6 +21,9 @@ __all__ = [
     "ExtractionResult",
     "ExtractionWarning",
     "PythonImportExtractor",
+    "PythonModuleResolver",
     "RepositoryExtraction",
+    "TypeScriptImportExtractor",
+    "TypeScriptModuleResolver",
     "extract_repository",
 ]

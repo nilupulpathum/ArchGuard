@@ -22,12 +22,15 @@ class ImportEdge:
     ``line`` is the source line of the import statement.
     ``resolved`` is the repository-relative path of the resolved target, or
     None when the target could not be resolved to a local module.
+    ``language`` names the extractor language that produced the edge
+    (``None`` when unknown, e.g. edges built by hand in tests).
     """
 
     importer: str
     target: str
     line: int
     resolved: str | None = None
+    language: str | None = None
 
     def __post_init__(self) -> None:
         if not self.importer or not self.importer.strip():
@@ -36,6 +39,8 @@ class ImportEdge:
             raise ValueError("target must be a non-empty string")
         if self.line < 1:
             raise ValueError(f"line must be positive, got {self.line!r}")
+        if self.language is not None and not self.language.strip():
+            raise ValueError("language must be a non-empty string when present")
 
 
 @dataclass(frozen=True)
