@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | In progress. S0–S2 implemented; S3–S8 pending. |
+| Status | In progress. S0–S3 implemented; S4–S8 pending. |
 | Date | 2026-12-06 |
 | Source report | [agentic-skill-report.md](agentic-skill-report.md) |
 | Baseline commit | `c7d97cf` (M2 polish) |
@@ -547,12 +547,12 @@ strict path policy, no rule logic.
 
 **Acceptance.**
 
-- [ ] Four tools appear in `tools/list` with correct schemas.
-- [ ] A fake client can call each tool and receive deterministic JSON.
-- [ ] `root` outside the allowlist is rejected without scanning.
-- [ ] A 25,000-file tree is refused by default.
-- [ ] No tool mutates the target repository.
-- [ ] The server works when invoked from a directory other than the target.
+- [x] Four tools appear in `tools/list` with correct schemas.
+- [x] A fake client can call each tool and receive deterministic JSON.
+- [x] `root` outside the allowlist is rejected without scanning.
+- [x] A 25,000-file tree is refused by default.
+- [x] No tool mutates the target repository.
+- [x] The server works when invoked from a directory other than the target.
 
 **Verification.**
 
@@ -1253,15 +1253,16 @@ Defaults are in §4. Confirm or change these before S1:
 
 ### S3
 
-- [ ] `src/archguard_mcp/` package added.
-- [ ] `mcp` layer added to the root self-check config.
-- [ ] Four tools implemented.
-- [ ] `initialize` instructions set.
-- [ ] Path allowlist and size caps enforced.
-- [ ] Error taxonomy implemented.
-- [ ] SDK-missing fallback prints a hint and exits 2.
-- [ ] Tool, schema, and transport tests added.
-- [ ] No tool writes to the target repository.
+- [x] `src/archguard_mcp/` package added.
+- [x] `mcp` layer added to the root self-check config.
+- [x] Four tools implemented.
+- [x] `initialize` instructions set.
+- [x] Path allowlist and size caps enforced.
+- [x] Error taxonomy implemented.
+- [x] SDK-missing fallback prints a hint and exits 2.
+- [x] Tool, schema, and transport tests added.
+- [x] No tool writes to the target repository.
+- [x] Pin the tested `mcp` version before the 0.2.0 release (`mcp==2.3.0`).
 
 ### S4
 

@@ -281,6 +281,30 @@ exit code: a lookup that ran successfully but matched nothing still exits `0`.
 - No source file contents are read. Evidence is paths, lines, import names,
   and configured layers only.
 
+## MCP adapter
+
+`archguard_mcp` exposes four tools over stdio: `analyze_repository`,
+`list_rules`, `check_repository`, and `explain_finding`. Successful results
+reuse the payloads above (`check_repository` uses the compact form) with an
+added `"ok": true`. Failures return:
+
+```json
+{
+  "ok": false,
+  "schema_version": 1,
+  "engine": { "name": "archguard", "version": "0.2.0" },
+  "error": {
+    "code": "root_not_allowed",
+    "message": "root is outside the allowed roots",
+    "details": { "root": "...", "allowed": ["..."] }
+  }
+}
+```
+
+Stable error codes: `root_not_allowed`, `not_a_directory`, `too_large`,
+`config_invalid`, `rule_definition_invalid`, `invalid_argument`, `internal`.
+A completed check is always `ok: true`, including exit codes `1` and `3`.
+
 ## Exit codes
 
 The exit-code contract is unchanged from ADR-006:

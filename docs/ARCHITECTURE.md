@@ -7,11 +7,11 @@ may use inner ones, never the reverse (this mirrors rule `ARCH-001`, which we
 apply to ourselves).
 
 ```
-CLI (cli.py, __main__.py)
+CLI (cli.py, __main__.py)   MCP adapter (archguard_mcp/)
   -> infrastructure (adapters + composition root)
-    -> application (use cases: analyze, check)
+    -> application (use cases: analyze, check, explain)
       -> domain (rules, repository, findings, code model, gate, built-in rules,
-         extraction warnings — pure, dependency-free)
+         extraction warnings, graph — pure, dependency-free)
       -> shared (config.py, __init__.py — stdlib only, innermost)
 ```
 
@@ -40,6 +40,11 @@ CLI (cli.py, __main__.py)
 - **cli.py** is a thin adapter: parse args, compose dependencies through the
   composition root, call use cases, format output, and map results to exit
   codes.
+- **archguard_mcp/** is the MCP adapter: it exposes the same use cases as the
+  CLI over stdio, adds a path allowlist and operator size limits, and contains
+  no rule logic. The official `mcp` SDK is an optional dependency
+  (`archguard[mcp]`); importing the package does not require it. Tool handlers
+  live in `tools.py` and are testable without the SDK.
 
 Moving a helper into the domain or infrastructure does not mean moving a layer.
 `application/` stays between `infrastructure/` and `domain/`; it receives

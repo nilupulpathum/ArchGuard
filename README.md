@@ -28,7 +28,8 @@ checks are never left to an LLM alone.
 
 ## Quickstart
 
-Requires Python 3.11+ and no third-party packages.
+Requires Python 3.11+. The core CLI is stdlib-only; the optional MCP adapter
+needs the `mcp` extra.
 
 ```powershell
 # Run without installing (from the repo root)
@@ -40,11 +41,16 @@ python -m archguard rules --rules-dir examples/rules
 # Milestone 2: deterministic architecture check
 python -m archguard check <repository>
 python -m archguard check <repository> --format json --fail-on error
+python -m archguard explain <repository> --rule ARCH-001 --path src/domain/order.py
 
 # Or install once (no dependencies) and use the `archguard` command
 pip install -e .
 archguard analyze <repository>
 archguard check <repository>
+
+# MCP adapter (optional SDK) for Claude Code, OpenCode, and other clients
+pip install -e ".[mcp]"
+archguard-mcp --allow-root <repository>
 
 # Run the test suite (stdlib unittest)
 $env:PYTHONPATH = "src"

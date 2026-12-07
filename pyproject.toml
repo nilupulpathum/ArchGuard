@@ -12,6 +12,11 @@ license = { text = "MIT" }
 
 [project.scripts]
 archguard = "archguard.cli:main"
+archguard-mcp = "archguard_mcp.server:main"
+
+[project.optional-dependencies]
+mcp = ["mcp==2.3.0"]
+dev = ["jsonschema>=4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

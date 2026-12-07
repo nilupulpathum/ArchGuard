@@ -31,6 +31,17 @@ All notable changes to ArchGuard are documented in this file.
 - `application/explain.py` and `archguard explain`, which explain one finding
   with module, import-edge, layer, cycle, and coverage context without reading
   source file contents. Documented in `docs/JSON-CONTRACT.md`.
+- `archguard_mcp`, the optional MCP adapter over stdio with four tools:
+  `analyze_repository`, `list_rules`, `check_repository`, and
+  `explain_finding`. Handlers are SDK-free and testable; the `mcp` SDK is an
+  optional extra pinned to the tested `mcp==2.3.0`.
+- MCP path policy: operator-controlled allowed roots
+  (`ARCHGUARD_ALLOWED_ROOTS`, `CLAUDE_PROJECT_DIR`, working directory,
+  `--allow-root`), filesystem-root rejection, and an explicit
+  `ARCHGUARD_ALLOW_ANY_ROOT=1` escape hatch logged to stderr.
+- MCP size limits (`ARCHGUARD_MAX_FILES`, `ARCHGUARD_MAX_TOTAL_BYTES`,
+  `ARCHGUARD_MAX_FINDINGS`) and structured `ok: false` errors with stable
+  codes.
 
 ### Changed
 
