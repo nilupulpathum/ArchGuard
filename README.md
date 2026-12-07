@@ -52,6 +52,9 @@ archguard check <repository>
 pip install -e ".[mcp]"
 archguard-mcp --allow-root <repository>
 
+# Install the skill and MCP config for a detected harness
+archguard-install --harness auto --scope project --project-root <repository>
+
 # Run the test suite (stdlib unittest)
 $env:PYTHONPATH = "src"
 python -m unittest discover -s tests

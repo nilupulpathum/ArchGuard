@@ -49,6 +49,12 @@ All notable changes to ArchGuard are documented in this file.
 - `tests/test_skill_triggers.py`, a vocabulary and structure check for the
   skill description, positive and negative prompts, reference links, and hard
   rules.
+- `archguard-install`, which installs the skill and MCP configuration for
+  Claude Code, OpenCode, or a generic `AGENTS.md` harness. Supports user and
+  project scope, dry runs, JSON output, and uninstall.
+- Installer safety: manifest-tracked writes, checksum-guarded uninstall,
+  `.archguard.bak` backups, JSONC refusal, invalid-JSON abort before any write,
+  and marker-block editing that preserves content outside the block.
 
 ### Changed
 

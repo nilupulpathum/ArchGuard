@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | In progress. S0–S4 implemented; S5–S8 pending. |
+| Status | In progress. S0–S5 implemented; S6–S8 pending. |
 | Date | 2026-12-06 |
 | Source report | [agentic-skill-report.md](agentic-skill-report.md) |
 | Baseline commit | `c7d97cf` (M2 polish) |
@@ -722,12 +722,13 @@ without clobbering user files.
 
 **Acceptance.**
 
-- [ ] `archguard-install --harness auto --scope user --dry-run` lists actions
+- [x] `archguard-install --harness auto --scope user --dry-run` lists actions
       without writing.
-- [ ] Re-running install produces byte-identical files and no backup churn.
-- [ ] Uninstall removes only ArchGuard-owned content.
-- [ ] A malformed `opencode.json` is never overwritten.
-- [ ] Windows and Linux tests pass.
+- [x] Re-running install produces byte-identical files and no backup churn.
+- [x] Uninstall removes only ArchGuard-owned content.
+- [x] A malformed `opencode.json` is never overwritten.
+- [ ] Windows and Linux tests pass. (Windows verified locally; Linux runs in
+      CI.)
 
 **Out of scope.** Claude Code plugin marketplace packaging, npm wrapper,
 automatic upgrades.
@@ -1275,16 +1276,17 @@ Defaults are in §4. Confirm or change these before S1:
 
 ### S5
 
-- [ ] Installer package and CLI added.
-- [ ] `installer` and `skill` layers added to the root self-check config.
-- [ ] `.archguard/` added to `.gitignore`.
-- [ ] Harness detection implemented.
-- [ ] Skill destinations implemented.
-- [ ] MCP registration implemented for Claude and OpenCode.
-- [ ] JSONC refusal implemented.
-- [ ] AGENTS marker block implemented.
-- [ ] Manifest and uninstall implemented.
-- [ ] Installer e2e tests pass on Windows and Linux.
+- [x] Installer package and CLI added.
+- [x] `installer` and `skill` layers added to the root self-check config.
+- [x] `.archguard/` added to `.gitignore`.
+- [x] Harness detection implemented.
+- [x] Skill destinations implemented.
+- [x] MCP registration implemented for Claude and OpenCode.
+- [x] JSONC refusal implemented.
+- [x] AGENTS marker block implemented.
+- [x] Manifest and uninstall implemented.
+- [ ] Installer e2e tests pass on Windows and Linux. (Windows local; Linux in
+      CI.)
 
 ### S6
 

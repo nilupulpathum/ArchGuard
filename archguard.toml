@@ -5,6 +5,7 @@ name = "archguard"
 exclude = ["tests", "examples", "docs", "evals"]
 
 [architecture.layers]
+installer = ["src/archguard_installer"]
 cli = ["src/archguard/cli.py", "src/archguard/__main__.py"]
 mcp = ["src/archguard_mcp"]
 skill = ["src/archguard_skill"]
