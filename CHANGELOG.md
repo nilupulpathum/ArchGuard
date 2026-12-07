@@ -6,6 +6,10 @@ All notable changes to ArchGuard are documented in this file.
 
 ### Added
 
+- `evals/` deterministic harness: 9 fixtures, `cases.yaml` expectations,
+  `evals/run.py` (exit codes, findings, outcomes, coverage, exit-3, truncation,
+  explain), CI job, and opt-in live scenarios in `evals/agent/scenarios.md`.
+
 - MIT `LICENSE` (ArchGuard contributors).
 - Root `archguard.toml` with the documented layer topology so ArchGuard checks
   itself with `ARCH-001` evaluated rather than skipped.

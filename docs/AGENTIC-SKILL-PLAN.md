@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | In progress. S0–S5 implemented; S6–S8 pending. |
+| Status | In progress. S0–S6 implemented; S7–S8 pending. |
 | Date | 2026-12-06 |
 | Source report | [agentic-skill-report.md](agentic-skill-report.md) |
 | Baseline commit | `c7d97cf` (M2 polish) |
@@ -1290,11 +1290,11 @@ Defaults are in §4. Confirm or change these before S1:
 
 ### S6
 
-- [ ] Fixtures committed.
-- [ ] Deterministic runner added.
-- [ ] CI eval job added.
-- [ ] Optional live runner added.
-- [ ] Release thresholds documented.
+- [x] Fixtures committed.
+- [x] Deterministic runner added.
+- [x] CI eval job added.
+- [x] Optional live scenarios documented (`evals/agent/scenarios.md`).
+- [x] Release thresholds documented (in scenarios file and plan §S6).
 
 ### S7
 

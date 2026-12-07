@@ -1,0 +1,97 @@
+fixtures:
+  - name: clean-layered
+    exit_code: 0
+    gate: PASS
+    finding_count: 0
+    findings: []
+    outcomes:
+      ARCH-001: passed
+      ARCH-002: passed
+    coverage:
+      complete: true
+      not_analyzed: {}
+      extraction_warnings: 0
+      files_outside_layers: 0
+
+  - name: layer-violation
+    exit_code: 1
+    gate: FAIL
+    finding_count: 1
+    findings:
+      - rule_id: ARCH-001
+        path: src/domain/order.py
+        line: 1
+    outcomes:
+      ARCH-001: violated
+      ARCH-002: passed
+    coverage:
+      complete: true
+
+  - name: cycle
+    exit_code: 1
+    gate: FAIL
+    finding_count: 1
+    findings:
+      - rule_id: ARCH-002
+        path: src/a.py
+        line: null
+    outcomes:
+      ARCH-001: skipped
+      ARCH-002: violated
+    coverage:
+      complete: true
+
+  - name: no-topology
+    exit_code: 0
+    gate: PASS
+    finding_count: 0
+    outcomes:
+      ARCH-001: skipped
+      ARCH-002: passed
+    coverage:
+      complete: true
+      files_outside_layers: 0
+
+  - name: unresolved-heavy
+    exit_code: 0
+    gate: PASS
+    finding_count: 0
+    unresolved_edges: 4
+    coverage:
+      complete: true
+
+  - name: syntax-error
+    exit_code: 0
+    gate: PASS
+    finding_count: 0
+    coverage:
+      complete: false
+      extraction_warnings: 1
+
+  - name: mixed-language
+    exit_code: 0
+    gate: PASS
+    finding_count: 0
+    outcomes:
+      ARCH-001: skipped
+    coverage:
+      complete: false
+      not_analyzed:
+        typescript: 1
+
+  - name: config-invalid
+    error_code: config_invalid
+    cli_exit: 2
+
+  - name: custom-rules-dir
+    exit_code: 0
+    gate: PASS
+    finding_count: 0
+    outcomes:
+      ARCH-001: skipped
+    coverage:
+      complete: true
+
+exit_three:
+  fixture: clean-layered
+  rule_id: ARCH-001

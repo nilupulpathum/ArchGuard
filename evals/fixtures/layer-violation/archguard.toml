@@ -1,0 +1,6 @@
+[project]
+name = "layer-violation"
+
+[architecture.layers]
+ui = ["src/ui"]
+domain = ["src/domain"]

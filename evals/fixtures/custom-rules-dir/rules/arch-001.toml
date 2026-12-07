@@ -1,0 +1,7 @@
+id = "ARCH-001"
+title = "Layered dependencies flow inward"
+description = "Disabled in this fixture to prove check honors rules_dir."
+category = "architecture"
+severity = "error"
+evaluation = "deterministic"
+enabled = false

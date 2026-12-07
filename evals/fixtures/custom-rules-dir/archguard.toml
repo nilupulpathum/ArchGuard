@@ -1,0 +1,9 @@
+[project]
+name = "custom-rules-dir"
+
+[policy]
+rules_dir = "rules"
+
+[architecture.layers]
+ui = ["src/ui"]
+domain = ["src/domain"]
