@@ -231,6 +231,28 @@ class CliTests(InstallerCase):
         self.assertEqual(code, 0)
         self.assertTrue((self.root / "AGENTS.md").is_file())
 
+    def test_warns_when_server_binary_missing_from_path(self):
+        out, err = io.StringIO(), io.StringIO()
+        with patch("shutil.which", return_value=None):
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = main(
+                    ["--harness", "opencode", "--scope", "project",
+                     "--project-root", str(self.root), "--yes"]
+                )
+        self.assertEqual(code, 0)
+        self.assertIn("archguard-mcp was not found on PATH", err.getvalue())
+
+    def test_no_warning_when_server_reachable(self):
+        out, err = io.StringIO(), io.StringIO()
+        with patch("shutil.which", return_value="/usr/bin/archguard-mcp"):
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = main(
+                    ["--harness", "opencode", "--scope", "project",
+                     "--project-root", str(self.root), "--yes"]
+                )
+        self.assertEqual(code, 0)
+        self.assertNotIn("not found on PATH", err.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,7 +15,9 @@ pip install "archguard[mcp]"
 ```
 
 If the server starts but the client shows no tools, the client configuration
-is the problem. Check the command path and the working directory. Restart the
+is the problem. Check the command path and the working directory. If the
+command is not found, the Python `Scripts` directory is not on PATH — the
+installer warns about this at install time. Restart the
 client after changing MCP configuration.
 
 ## `root_not_allowed`

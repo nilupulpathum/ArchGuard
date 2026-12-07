@@ -59,6 +59,8 @@ All notable changes to ArchGuard are documented in this file.
 - Installer safety: manifest-tracked writes, checksum-guarded uninstall,
   `.archguard.bak` backups, JSONC refusal, invalid-JSON abort before any write,
   and marker-block editing that preserves content outside the block.
+- `archguard-install` warns when `archguard-mcp` is not on PATH, since the
+  harness spawns the server itself (found by dogfooding the install).
 
 ### Changed
 

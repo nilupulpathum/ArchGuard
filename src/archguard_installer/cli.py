@@ -391,4 +391,31 @@ def main(argv: list[str] | None = None) -> int:
         harnesses=harnesses,
         as_json=args.json,
     )
+    if not args.uninstall and not args.dry_run:
+        _warn_when_server_unreachable(results)
     return 0
+
+
+def _warn_when_server_unreachable(results: list[Result]) -> None:
+    """Warn when the MCP config points at a server binary not on PATH.
+
+    The harness spawns ``archguard-mcp`` itself; if the entry point is not
+    installed or its directory is not on PATH, every tool call fails. This
+    check catches that before the user restarts the client.
+    """
+    import shutil
+
+    registers_server = any(
+        result.action.kind in ("config-key", "manual") for result in results
+    )
+    if not registers_server:
+        return
+    if shutil.which("archguard-mcp") is None:
+        print(
+            "warning: archguard-mcp was not found on PATH. The harness will "
+            "not be able to start the server until the ArchGuard scripts "
+            "directory is on PATH (or reinstall so the entry point lands "
+            "somewhere it is). Fallback: run the CLI directly with "
+            "`python -m archguard`.",
+            file=sys.stderr,
+        )
