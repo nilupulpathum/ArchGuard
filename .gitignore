@@ -18,3 +18,9 @@ Thumbs.db
 
 # ArchGuard project-scope install manifest
 .archguard/
+
+# Installer output (regenerate with `archguard-install --scope project`)
+.opencode/
+opencode.json
+.mcp.json
+*.archguard.bak
